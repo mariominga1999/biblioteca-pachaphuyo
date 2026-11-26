@@ -1,0 +1,69 @@
+/* ---------- Animaciones 2026 (26/11): pantalla de inicio, transiciones, aparición al bajar, barra con píldora que se desliza ---------- */
+/* Pantalla de bienvenida */
+#splash{position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:#09090b;transition:opacity .45s ease,visibility .45s}
+#splash.fuera{opacity:0;visibility:hidden}
+#splash .sp-c{display:flex;flex-direction:column;align-items:center;gap:18px}
+#splash .sp-l{width:96px;height:96px;border-radius:28px;background:url(icon-512.png) center/cover;position:relative;animation:spIn .7s cubic-bezier(.2,1.4,.3,1) both;box-shadow:0 20px 60px -10px #f5b93a55}
+#splash .sp-l::after{content:"";position:absolute;inset:-8px;border-radius:34px;border:2px solid #f5b93a;opacity:0;animation:spAro 1.1s .25s ease-out both}
+#splash b{font:800 22px/1 "Plus Jakarta Sans",system-ui,sans-serif;color:#f4f4f5;letter-spacing:-.03em;animation:spTx .6s .25s ease both}
+#splash small{font:600 12px "Plus Jakarta Sans",system-ui,sans-serif;color:#9a9aa6;letter-spacing:.12em;text-transform:uppercase;animation:spTx .6s .4s ease both}
+@keyframes spIn{from{transform:scale(.4) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes spAro{0%{opacity:.9;transform:scale(.85)}100%{opacity:0;transform:scale(1.35)}}
+@keyframes spTx{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* Cambio de pestaña: el contenido entra escalonado */
+.tab.entra>*{animation:anEntra .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--k,0) * 55ms)}
+@keyframes anEntra{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+#tabTitulo.cambia{animation:anTit .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes anTit{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+
+/* Aparecen al bajar */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.rv.on{opacity:1;transform:none}
+.i7-carr>.rv{transform:translateX(26px)}
+.i7-carr>.rv.on{transform:none}
+
+/* Toque con rebote */
+.i7-cd,.i7-hero,.i7-bib,.tile,#continue,.bbplan,.bbseguir,.bbmini,.book,.rc,.fila{transition:transform .35s cubic-bezier(.3,1.6,.4,1),box-shadow .3s}
+.i7-cd:active,.i7-hero:active,.i7-bib:active,.tile:active,#continue:active,.bbplan:active,.bbseguir:active,.bbmini:active,.book:active,.rc:active,.fila:active{transform:scale(.95)!important;transition-duration:.12s}
+
+/* Tarjeta grande: reflejo de luz que pasa y portada que flota */
+.i7-hero{position:relative;overflow:hidden;isolation:isolate}
+.i7-hero::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.13) 50%,transparent 65%);transform:translateX(-120%);animation:anBrillo 5s 1.2s ease-in-out infinite}
+@keyframes anBrillo{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.i7-hero .cv{animation:anFlota 5s ease-in-out infinite;transform-origin:50% 60%}
+@keyframes anFlota{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-5px) rotate(1deg)}}
+.i7-play{position:relative}
+.i7-play::before{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--oro);animation:anOnda 2.2s ease-out infinite}
+@keyframes anOnda{from{transform:scale(1);opacity:.8}to{transform:scale(1.7);opacity:0}}
+
+/* Barras de avance se llenan al aparecer */
+.i7-bar i,.bar i{animation:anLlena 1.1s .3s cubic-bezier(.2,.8,.2,1) both;transform-origin:left}
+@keyframes anLlena{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* Fuego de la racha late */
+.i7-chips span.on:first-child{animation:anLate 2.4s ease-in-out infinite}
+@keyframes anLate{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+
+/* Barra de abajo: píldora dorada que se desliza */
+#tabbar{isolation:isolate}
+#tabPil{position:absolute;z-index:-1;border-radius:18px;background:color-mix(in srgb,var(--oro) 18%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--oro) 30%,transparent);transition:left .5s cubic-bezier(.3,1.35,.4,1),top .5s cubic-bezier(.3,1.35,.4,1),width .4s,height .4s;pointer-events:none}
+#tabbar.con-pil button.on{background:none!important}
+#tabbar button .i7-ic{transition:transform .4s cubic-bezier(.3,1.6,.4,1)}
+#tabbar button.on .i7-ic{transform:translateY(-2px) scale(1.12)}
+#tabbar button.salta .i7-ic{animation:anSalta .5s cubic-bezier(.3,1.6,.4,1)}
+@keyframes anSalta{0%{transform:scale(1)}40%{transform:scale(.8) translateY(2px)}100%{transform:translateY(-2px) scale(1.12)}}
+
+/* Encabezado que se vuelve barra de vidrio al bajar (celular) */
+@media (max-width:999px){
+  .top{position:sticky;top:0;z-index:10;margin:0 -16px;padding:10px 16px;transition:background .3s,backdrop-filter .3s,box-shadow .3s,padding .3s}
+  .top.pegado{background:var(--glass);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 1px 0 var(--line);padding-top:max(8px,env(safe-area-inset-top,0px));padding-bottom:8px}
+  .top .brand h1{transition:font-size .3s}
+  .top.pegado .brand h1{font-size:22px!important}
+  .top.pegado .brand small{display:none}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .tab.entra>*,.i7-hero::after,.i7-hero .cv,.i7-play::before,.i7-bar i,.bar i,.i7-chips span.on:first-child,#splash *{animation:none!important}
+  .rv{opacity:1;transform:none}
+}

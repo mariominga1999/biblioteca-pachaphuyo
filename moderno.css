@@ -1,9 +1,9 @@
 /* ---------- Diseño 2026 (26/11): letra moderna, colores limpios, tarjetas de vidrio, portadas nuevas ---------- */
 @import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap");
-:root{--ui:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--r:20px;
+html:root{--ui:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--r:20px;
   --bg:#f4f4f6;--surface:#ffffff;--fg:#111114;--muted:#6b6b76;--line:#e6e6ec;--accent:#b8860b;--accent-fg:#fff;--oro:#e0a526;--oro2:#ffd36b;--glass:rgba(255,255,255,.72)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#09090b;--surface:#151519;--fg:#f4f4f5;--muted:#9a9aa6;--line:#26262d;--accent:#f5b93a;--accent-fg:#141006;--oro:#f5b93a;--oro2:#ffd77a;--glass:rgba(24,24,28,.72);color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#09090b;--surface:#151519;--fg:#f4f4f5;--muted:#9a9aa6;--line:#26262d;--accent:#f5b93a;--accent-fg:#141006;--oro:#f5b93a;--oro2:#ffd77a;--glass:rgba(24,24,28,.72);color-scheme:dark}
+@media (prefers-color-scheme: dark){html:root:not([data-theme="light"]){--bg:#09090b;--surface:#151519;--fg:#f4f4f5;--muted:#9a9aa6;--line:#26262d;--accent:#f5b93a;--accent-fg:#141006;--oro:#f5b93a;--oro2:#ffd77a;--glass:rgba(24,24,28,.72);color-scheme:dark}}
+html:root[data-theme="dark"]{--bg:#09090b;--surface:#151519;--fg:#f4f4f5;--muted:#9a9aa6;--line:#26262d;--accent:#f5b93a;--accent-fg:#141006;--oro:#f5b93a;--oro2:#ffd77a;--glass:rgba(24,24,28,.72);color-scheme:dark}
 
 body{background:var(--bg);font-family:var(--ui);letter-spacing:-.005em;-webkit-font-smoothing:antialiased}
 body::before{background:radial-gradient(700px 360px at 100% -8%,color-mix(in srgb,var(--oro) 13%,transparent),transparent 65%),radial-gradient(600px 340px at -15% 0%,color-mix(in srgb,#7c5cff 9%,transparent),transparent 60%)!important}
