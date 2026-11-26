@@ -10,6 +10,7 @@ KEYS = [k.strip() for k in os.environ["GEMINI_KEYS"].split(",") if k.strip()]
 LIMITE = time.time() + 60 * float(os.environ.get("MINUTOS", "70"))
 MODEL = os.environ.get("MODELO_TTS", "gemini-3.8-flash-tts")
 VOZ = "Charon"
+BLOQUE = int(os.environ.get("BLOQUE", "2000"))   # caracteres por pedido (menos pedidos = rinde más la cuota)
 ESTILO = ("narrador peruano de voz GRAVE, profunda, serena y cálida, como quien lee la Biblia en voz alta con reverencia y fe; "
           "ritmo pausado natural, sin dramatizar de más; español latino neutro, no de España; lee exactamente el texto")
 ki = 0; muertas = set()
@@ -78,7 +79,7 @@ def bloques(clave):
     vs = libro(a)[int(b) - 1]; out, cur = [], f"{IDX[a]}, capítulo {b}."
     for v in vs:
         v = lim(v)
-        if len(cur) + len(v) > 900: out.append(cur); cur = ""
+        if len(cur) + len(v) > BLOQUE: out.append(cur); cur = ""
         cur = (cur + " " + v).strip()
     return out + ([cur] if cur else [])
 
