@@ -34,18 +34,22 @@ def pedido(texto):
         if time.time() - t0 > 420: raise RuntimeError("timeout")
         time.sleep(4)
 
+ESPERAS = [0]   # rondas seguidas sin cuota (la de por minuto se libera en ~1 min; la del día no)
 def voz(texto):
     global ki
-    for _ in range(3):
+    while True:
         for _ in range(len(KEYS)):
             if ki in muertas: ki = (ki + 1) % len(KEYS); continue
-            try: return pedido(texto)
-            except SinCuota: muertas.add(ki); ki = (ki + 1) % len(KEYS)
+            try:
+                b = pedido(texto); ESPERAS[0] = 0; return b
+            except SinCuota as e: print("  sin cuota clave", ki + 1, str(e)[:90], flush=True); muertas.add(ki); ki = (ki + 1) % len(KEYS)
             except Exception as e:
                 if "429" in str(e) or "RESOURCE_EXHAUSTED" in str(e): muertas.add(ki); ki = (ki + 1) % len(KEYS)
-                else: print("  reintento:", str(e)[:120], flush=True); time.sleep(10); break
-        if len(muertas) >= len(KEYS): raise SinCuota("todas las claves")
-    raise RuntimeError("falló 3 veces")
+                else: print("  reintento:", str(e)[:120], flush=True); time.sleep(10)
+        # todas sin cuota: puede ser el límite POR MINUTO; esperar y volver a probar
+        ESPERAS[0] += 1
+        if ESPERAS[0] > int(os.environ.get("RONDAS", "4")) or time.time() > LIMITE: raise SinCuota("todas las claves")
+        print(f"  todas sin cuota, espero 70 s (ronda {ESPERAS[0]})", flush=True); time.sleep(70); muertas.clear(); ki = 0
 
 def a_mp3(partes, out, pausa=0.45):
     d = tempfile.mkdtemp(); lst = []
