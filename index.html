@@ -274,7 +274,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="chips" id="pRate"><button class="chip" data-v="0.85">Lenta</button><button class="chip" data-v="1">Normal</button><button class="chip" data-v="1.15">Rápida</button></div>
   <div class="lbl">Capítulos</div>
   <div class="caps" id="pCaps"></div>
-  <audio id="pAudio" preload="metadata"></audio>
+  <audio id="pAudio" preload="auto"></audio>
 </div>
 <div id="negro" hidden>Toca para volver</div>
 <script src="lib/jszip.min.js"></script>
@@ -611,8 +611,13 @@ au.addEventListener("timeupdate",()=>{const d=au.duration||P.caps[P.i]?.d||0;$("
   if(!$("#pSeek").dragging)$("#pSeek").value=d?Math.round(au.currentTime/d*1000):0;if(Math.floor(au.currentTime)%5===0)savePos()});
 au.addEventListener("play",()=>{$("#pPlay").innerHTML=IC_PAUSE;$("#pPlay").setAttribute("aria-label","Pausa")});
 au.addEventListener("pause",()=>{$("#pPlay").innerHTML=IC_PLAY;$("#pPlay").setAttribute("aria-label","Reproducir");savePos()});
-au.addEventListener("ended",()=>{if(P.fin){P.fin=false;au.volume=1;markSleep();$("#pSleepInfo").textContent="Buenas noches 🌙";if(P.i<P.caps.length-1){P.i++;LS.set("apos:"+P.b.id,{i:P.i,t:0})}return}capSig()});
-$("#pPlay").innerHTML=IC_PLAY;$("#pPlay").onclick=()=>au.paused?au.play():au.pause();
+au.addEventListener("ended",()=>{if(P.fin){P.fin=false;au.volume=1;markSleep();$("#pSleepInfo").textContent="Buenas noches 🌙";if(P.i<P.caps.length-1){P.i++;LS.set("apos:"+P.b.id,{i:P.i,t:0})}return}if(P.i<P.caps.length-1)capSig();else sigLibro()});
+async function sigLibro(){LS.set("apos:"+P.b.id,{i:0,t:0});P.libros=(P.libros||0)+1;
+  if(P.libros>=3){P.libros=0;$("#pSleepInfo").textContent="Terminaste 3 libros. Buenas noches 🌙";return}
+  const con=CLASSICS.filter(b=>b.audio),j=con.findIndex(b=>b.id===P.b.id),nb=con[j+1];if(!nb){$("#pSleepInfo").textContent="Terminaste los audiolibros 🌙";return}
+  try{const r=await fetch(nb.audio+"capitulos.json",{cache:"no-cache"});P.caps=await r.json()}catch(e){return}
+  P.b=nb;$("#pTitle").textContent=nb.title;const cv=$("#pCover");cv.innerHTML="";cv.appendChild(coverEl(nb));renderCaps();load(0,0,true)}
+$("#pPlay").innerHTML=IC_PLAY;$("#pPlay").onclick=()=>{P.libros=0;au.paused?au.play():au.pause()};
 $("#pBack").onclick=()=>au.currentTime=Math.max(0,au.currentTime-30);$("#pFwd").onclick=()=>au.currentTime+=30;
 $("#pPrev").onclick=capAnt;$("#pNext").onclick=capSig;
 const sk=$("#pSeek");sk.addEventListener("input",()=>{sk.dragging=true});sk.addEventListener("change",()=>{sk.dragging=false;if(au.duration)au.currentTime=sk.value/1000*au.duration});

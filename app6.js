@@ -23,7 +23,7 @@
   // ---------- Minutos de lectura (libros, resúmenes y audio) ----------
   const hoyK=()=>"min:"+hoyStr();
   setInterval(()=>{if(document.hidden)return;
-    const leyendo=(!$("#reader").hidden)||($("#sum")&&!$("#sum").hidden);const audio=(typeof AU!=="undefined"&&!AU.paused)||(($("#pAudio")||{}).paused===false);
+    const leyendo=(!$("#reader").hidden)||($("#sum")&&!$("#sum").hidden);const audio=(typeof AU!=="undefined"&&!AU.paused)||(($("#pAudio")||{}).paused===false)||(typeof BB!=="undefined"&&BB.au&&!BB.au.paused)||!!($("#bbLector")&&!$("#bbLector").hidden);
     if(!leyendo&&!audio)return;const s=(LS.get(hoyK(),0)||0)+10;try{localStorage.setItem(hoyK(),JSON.stringify(s))}catch(e){}
     const meta=AJ().meta*60;if(s>=meta&&s-10<meta){toast(`🎯 ¡Meta de hoy cumplida! ${AJ().meta} minutos de lectura`,3500);typeof confeti==="function"&&confeti(160);typeof marcarHoy==="function"&&marcarHoy()}
     if(s%60===0)pintarProgreso()},10000);
@@ -83,7 +83,7 @@
   // ---------- Se actualiza sola en todos los celulares ----------
   async function buscarVersion(aMano){try{const v=(await (await fetch("version.json?"+Date.now(),{cache:"no-store"})).json()).v;
     if(!window.__ver){window.__ver=v;if(aMano)toast("✅ Ya tienes la última versión");return}
-    if(v!==window.__ver){const ocupado=(!$("#reader").hidden)||($("#sum")&&!$("#sum").hidden)||(typeof AU!=="undefined"&&!AU.paused)||(($("#pAudio")||{}).paused===false);
+    if(v!==window.__ver){const ocupado=(!$("#reader").hidden)||($("#sum")&&!$("#sum").hidden)||(typeof AU!=="undefined"&&!AU.paused)||(($("#pAudio")||{}).paused===false)||(typeof BB!=="undefined"&&BB.au&&!BB.au.paused)||!!($("#bbLector")&&!$("#bbLector").hidden);
       if(ocupado&&!aMano){if(!$("#nuevaVer")){document.body.insertAdjacentHTML("beforeend",`<button id="nuevaVer">✨ Hay mejoras nuevas · Toca para actualizar</button>`);$("#nuevaVer").onclick=()=>location.reload()}return}
       try{sessionStorage.setItem("recienAct","1")}catch(e){}location.reload()}
     else if(aMano)toast("✅ Ya tienes la última versión")}catch(e){if(aMano)toast("Sin internet: se actualizará cuando vuelva la señal")}}

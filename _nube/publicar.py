@@ -26,7 +26,11 @@ def bajar(url, dest):
 plan = json.load(open(f"{R}/_nube/plan.json")); S = plan["sitios"]
 amap = json.load(open(f"{R}/audio-map.json")); hechas = json.load(open(f"{R}/biblia/audio.json"))
 nuevas = sorted(os.path.relpath(p, NUEVOS)[:-4] for p in glob.glob(f"{NUEVOS}/*/*.mp3") if not p.endswith(".tmp.mp3"))
-if not nuevas: print("nada nuevo hoy"); raise SystemExit(0)
+def publicar_app():
+    app = f"{DIST}/app"; shutil.rmtree(app, ignore_errors=True)
+    shutil.copytree(R, app, ignore=shutil.ignore_patterns(".git", ".github", "_nube", "README.md", ".DS_Store"))
+    surge(app, APP)
+if not nuevas: print("nada nuevo hoy: solo publico la app"); publicar_app(); raise SystemExit(0)
 libro = lambda k: k.split("/")[0]
 tocados = sorted({S[libro(k)] for k in nuevas})
 todas = sorted(set(hechas) | set(nuevas))
@@ -49,7 +53,5 @@ for n in tocados:
 json.dump(amap, open(f"{R}/audio-map.json", "w"), ensure_ascii=False, separators=(",", ":"))
 json.dump(todas, open(f"{R}/biblia/audio.json", "w"), separators=(",", ":"))
 # publicar la app (sin las carpetas de trabajo)
-app = f"{DIST}/app"; shutil.rmtree(app, ignore_errors=True)
-shutil.copytree(R, app, ignore=shutil.ignore_patterns(".git", ".github", "_nube", "README.md", ".DS_Store"))
-surge(app, APP)
+publicar_app()
 print(f"listo: {len(nuevas)} pistas nuevas, total {len(todas)} de {len(plan['orden'])}")

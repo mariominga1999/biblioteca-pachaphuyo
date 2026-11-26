@@ -43,16 +43,23 @@ function vozEs(){const vs=speechSynthesis.getVoices();return vs.find(v=>/es[-_](
 function bbHablar(textos,onIdx,onFin){speechSynthesis.cancel();let i=0;const sig=()=>{if(i>=textos.length){onFin&&onFin();return}
   const u=new SpeechSynthesisUtterance(textos[i]);u.lang="es-PE";const v=vozEs();if(v)u.voice=v;u.rate=LS.get("bbVel",0.95);
   onIdx&&onIdx(i);u.onend=()=>{i++;if(BB.leyendo)sig()};u.onerror=()=>{BB.leyendo=false;onFin&&onFin()};speechSynthesis.speak(u)};BB.leyendo=true;sig()}
-function bbCallar(){BB.leyendo=false;try{speechSynthesis.cancel()}catch(e){}if(BB.au){BB.au.onended=null;BB.au.pause()}}
+function bbCallar(){if(BB.puente)return;BB.leyendo=false;try{speechSynthesis.cancel()}catch(e){}if(BB.au){BB.au.onended=null;BB.au.pause()}}
 /* Voz Gemini grabada (biblia/audio/<LIB>/<cap>.mp3); si el capítulo aún no tiene, usa la voz del celular */
 let BBAUD=new Set();fetch("biblia/audio.json",{cache:"no-cache"}).then(r=>r.ok?r.json():[]).then(a=>BBAUD=new Set(a)).catch(()=>{});
 const bbUrl=k=>(typeof AUD==="function"?AUD("biblia/audio/"+k+".mp3"):"biblia/audio/"+k+".mp3");
-function bbGrab(k,textos,onIdx,onFin){bbCallar();const au=BB.au||(BB.au=new Audio());au.src=bbUrl(k);au.playbackRate=LS.get("bbVel",0.95)/0.95;
+function bbGrab(k,textos,onIdx,onFin){if(!BB.puente)BB.libros=0;bbCallar();const au=BB.au||(BB.au=new Audio());au.preload="auto";const u=new URL(bbUrl(k),location.href).href;if(au.src!==u)au.src=u;au.playbackRate=LS.get("bbVel",0.95)/0.95;
   const pesos=textos.map(t=>t.length+12),tot=pesos.reduce((a,b)=>a+b,0);let ult=-1;BB.leyendo=true;
   au.ontimeupdate=()=>{if(!au.duration)return;let x=au.currentTime/au.duration*tot,i=0;while(i<pesos.length-1&&x>pesos[i]){x-=pesos[i];i++}if(i!==ult){ult=i;onIdx&&onIdx(i)}};
   au.onended=()=>{BB.leyendo=false;onFin&&onFin(true)};au.onerror=()=>{BB.leyendo=false;bbHablar(textos,onIdx,onFin)};
   au.play().catch(()=>{BB.leyendo=false;onFin&&onFin()});
-  if("mediaSession" in navigator)try{navigator.mediaSession.metadata=new MediaMetadata({title:textos[0],artist:"La Santa Biblia · RV1909",album:"Mario 360 Libros",artwork:[{src:"icon-512.png",sizes:"512x512",type:"image/png"}]})}catch(e){}}
+  if("mediaSession" in navigator)try{navigator.mediaSession.metadata=new MediaMetadata({title:textos[0],artist:"La Santa Biblia · RV1909",album:"Mario 360 Libros",artwork:[{src:"icon-512.png",sizes:"512x512",type:"image/png"}]});navigator.mediaSession.setActionHandler("play",()=>au.play());navigator.mediaSession.setActionHandler("pause",()=>au.pause())}catch(e){}}
+/* Escucha seguida con la pantalla apagada: al terminar un capítulo pasa al siguiente que tenga voz grabada (y al siguiente libro); se detiene tras terminar 3 libros */
+function bbSigGrab(c,ch){if(!BB.idx)return null;let i=BB.idx.findIndex(b=>b.c===c),n=ch+1;if(i<0)return null;
+  for(let g=0;g<1400;g++){if(n>BB.idx[i].k){i++;n=1;if(i>=BB.idx.length)return null}const k=BB.idx[i].c+"/"+n;if(BBAUD.has(k))return{c:BB.idx[i].c,ch:n};n++}return null}
+function bbContinuar(c,ch){const nx=bbSigGrab(c,ch);if(!nx){toast("🎧 Terminaste todo lo que hay grabado",3500);return}
+  if(nx.c!==c){BB.libros=(BB.libros||0)+1;if(BB.libros>=3){BB.libros=0;toast("🌙 Terminaste 3 libros. Buenas noches",4000);return}}
+  BB.puente=true;const a=BB.au;a.src=bbUrl(nx.c+"/"+nx.ch);a.play().catch(()=>{});BB.leyendo=true;
+  abrirCap(nx.c,nx.ch).then(()=>{const p=$("#lcPlay");BB.leyendo=false;if(p)p.click()}).catch(()=>{a.onended=null}).finally(()=>{BB.puente=false})}
 
 /* ---------- Imagen para compartir (estados de WhatsApp / historias) ---------- */
 async function imgVerso(texto,ref){
@@ -155,7 +162,7 @@ async function abrirCap(c,ch,ver){await bbIdx();const L=await bbLibro(c);ch=Math
   $("#lcPlay").onclick=()=>{const b=$("#lcPlay");if(BB.leyendo){bbCallar();b.classList.remove("on");vsEl.forEach(x=>x.classList.remove("lee"));return}
     b.classList.add("on");const k=c+"/"+ch;(BBAUD.has(k)?(t,i,f)=>bbGrab(k,t,i,f):bbHablar)([L.n+", capítulo "+ch+"."].concat(L.caps[ch-1]),k=>{vsEl.forEach(x=>x.classList.remove("lee"));if(k>0){vsEl[k-1].classList.add("lee");vsEl[k-1].scrollIntoView({block:"center",behavior:"smooth"})}},
       fin=>{b.classList.remove("on");vsEl.forEach(x=>x.classList.remove("lee"));
-        if(fin===true){const sig=$("#lcSig");if(sig&&!sig.disabled){sig.click();setTimeout(()=>{const p=$("#lcPlay");if(p&&!p.classList.contains("on"))p.click()},900)}}})};
+        if(fin===true)bbContinuar(c,ch)})};
   if($("#lcPlan"))$("#lcPlan").onclick=()=>{const [pid,di]=BB.plan;const pl=LS.get("bbPlanes",{});if(!(pl[pid]||[]).includes(di))marcarDia(pid,di);$("#bbHoja")&&($("#bbHoja").hidden=true);toast("✓ Día "+(di+1)+" leído. ¡Bien, Mario!",3000)};
   /* seleccionar versículos */
   BB.sel=new Set();const bar=$("#lcSel");
