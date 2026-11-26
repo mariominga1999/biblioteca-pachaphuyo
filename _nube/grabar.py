@@ -17,12 +17,11 @@ ki = 0; muertas = set()
 
 class SinCuota(Exception): pass
 
-def pedido(texto):
+def pedido(content, sc):
     c = genai.Client(api_key=KEYS[ki], http_options={"api_version": "v1beta"})
     it = c.interactions.create(model=MODEL, background=True,
-        input=[{"type": "user_input", "content": [{"type": "text", "text": texto,
-                "annotations": [{"type": "speech_metadata", "style": ESTILO}]}]}],
-        response_format={"type": "audio"}, generation_config={"speech_config": [{"voice": VOZ}]})
+        input=[{"type": "user_input", "content": content}],
+        response_format={"type": "audio"}, generation_config={"speech_config": sc})
     t0 = time.time()
     while True:
         g = c.interactions.get(it.id); st = getattr(g, "status", None)
@@ -36,20 +35,59 @@ def pedido(texto):
 
 ESPERAS = [0]   # rondas seguidas sin cuota (la de por minuto se libera en ~1 min; la del día no)
 def voz(texto):
+    return llamar([{"type": "text", "text": texto, "annotations": [{"type": "speech_metadata", "style": ESTILO}]}], [{"voice": VOZ}])
+
+def llamar(content, sc):
     global ki
+    fallos = 0
     while True:
         for _ in range(len(KEYS)):
             if ki in muertas: ki = (ki + 1) % len(KEYS); continue
             try:
-                b = pedido(texto); ESPERAS[0] = 0; return b
+                b = pedido(content, sc); ESPERAS[0] = 0; return b
             except SinCuota as e: print("  sin cuota clave", ki + 1, str(e)[:90], flush=True); muertas.add(ki); ki = (ki + 1) % len(KEYS)
             except Exception as e:
                 if "429" in str(e) or "RESOURCE_EXHAUSTED" in str(e): muertas.add(ki); ki = (ki + 1) % len(KEYS)
-                else: print("  reintento:", str(e)[:120], flush=True); time.sleep(10)
+                else:
+                    fallos += 1; print("  reintento:", str(e)[:160], flush=True)
+                    if fallos >= 3: raise RuntimeError("falla que no es de cuota: " + str(e)[:160])
+                    time.sleep(10)
         # todas sin cuota: puede ser el límite POR MINUTO; esperar y volver a probar
         ESPERAS[0] += 1
         if ESPERAS[0] > int(os.environ.get("RONDAS", "4")) or time.time() > LIMITE: raise SinCuota("todas las claves")
         print(f"  todas sin cuota, espero 70 s (ronda {ESPERAS[0]})", flush=True); time.sleep(70); muertas.clear(); ki = 0
+
+# ---------- Audiolibros con Jori (Mario) y Cleo (Andrea) ----------
+NAME = {"J": "Mario", "C": "Andrea"}; VJ, VC = "Jori", "Cleo"
+SJ = ("lector de audiolibro peruano: voz cálida, cercana y encantadora; cuando comenta habla espontáneo, como conversando con un amigo, "
+      "con sonrisa en la voz; ritmo natural y tranquilo (ni rápido ni lento); español latino con acento peruano natural, no de España; lee exactamente el texto")
+SC = ("lectora de audiolibro peruana: voz cálida, dulce y cautivadora; cuando comenta habla espontánea, cercana y segura, "
+      "con sonrisa en la voz; ritmo natural y tranquilo (ni rápido ni lento); español latino con acento peruano natural, no de España; lee exactamente el texto")
+def voz_dialogo(turnos):
+    dos = len({t[0] for t in turnos}) > 1
+    content = []
+    for v, tx, it in turnos:
+        ann = {"type": "speech_metadata", "style": (SJ if v == "J" else SC) + (("; " + it) if it else "")}
+        if dos: ann["speaker"] = NAME[v]
+        content.append({"type": "text", "text": tx, "annotations": [ann]})
+    sc = {"speakers": [{"speaker": NAME["J"], "voice": VJ}, {"speaker": NAME["C"], "voice": VC}]} if dos else [{"voice": VJ if turnos[0][0] == "J" else VC}]
+    return llamar(content, sc)
+
+def bloques_dialogo(turnos):
+    out, cur, n = [], [], 0
+    for t in turnos:
+        if cur and n + len(t[1]) > BLOQUE: out.append(cur); cur, n = [], 0
+        cur.append(t); n += len(t[1])
+    return out + ([cur] if cur else [])
+
+def pendientes_libros():
+    orden = json.load(open(f"{R}/_nube/libros/orden.json"))
+    out = []
+    for d in orden["libros"]:
+        g = json.load(open(f"{R}/_nube/libros/{d['dir']}/guion.json"))
+        for p in g["partes"]:
+            if not os.path.exists(f"{R}/audio/{d['dir']}/{p['f']}"): out.append((d["dir"], p))
+    return out
 
 def a_mp3(partes, out, pausa=0.45):
     d = tempfile.mkdtemp(); lst = []
@@ -88,15 +126,28 @@ def bloques(clave):
     return out + ([cur] if cur else [])
 
 if __name__ == "__main__":
+    # Reparto (Mario 26/11): se alternan un capítulo de la Biblia y una parte de audiolibro, hasta que se acabe la cuota o el tiempo.
     plan = json.load(open(f"{R}/_nube/plan.json"))
     hechas = set(json.load(open(f"{R}/biblia/audio.json")))
-    n = 0
-    for clave in plan["orden"]:
-        if clave in hechas: continue
+    bib = [c for c in plan["orden"] if c not in hechas]
+    lib = pendientes_libros() if os.path.exists(f"{R}/_nube/libros/orden.json") else []
+    print(f"pendiente: Biblia {len(bib)} · audiolibros {len(lib)} partes", flush=True)
+    n = nl = 0; turno = "L"
+    while bib or lib:
         if time.time() > LIMITE: print("tiempo cumplido", flush=True); break
+        if not lib: turno = "B"
+        elif not bib: turno = "L"
         try:
-            a_mp3([voz(t) for t in bloques(clave)], f"{OUT}/{clave}.mp3"); n += 1
-            print("ok", clave, flush=True)
+            if turno == "B":
+                clave = bib.pop(0)
+                a_mp3([voz(t) for t in bloques(clave)], f"{OUT}/{clave}.mp3"); n += 1; print("ok", clave, flush=True)
+            else:
+                d, p = lib.pop(0)
+                a_mp3([voz_dialogo(b) for b in bloques_dialogo(p["turnos"])], f"{R}/_nube/nuevos_libros/{d}/{p['f']}", pausa=0.3); nl += 1
+                print("ok audiolibro", d, p["f"], flush=True)
         except SinCuota: print("cuota agotada en todas las claves", flush=True); break
-        except Exception as e: print("ERROR", clave, str(e)[:200], flush=True)
-    print("grabadas hoy:", n)
+        except Exception as e:
+            print("ERROR", turno, str(e)[:200], flush=True)
+            if turno == "L": lib.clear(); print("audiolibros en pausa por esta vez; sigo con la Biblia", flush=True)
+        turno = "L" if turno == "B" else "B"
+    print("grabadas hoy: Biblia", n, "· audiolibros", nl)

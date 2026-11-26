@@ -26,6 +26,35 @@ def bajar(url, dest):
 plan = json.load(open(f"{R}/_nube/plan.json")); S = plan["sitios"]
 amap = json.load(open(f"{R}/audio-map.json")); hechas = json.load(open(f"{R}/biblia/audio.json"))
 nuevas = sorted(os.path.relpath(p, NUEVOS)[:-4] for p in glob.glob(f"{NUEVOS}/*/*.mp3") if not p.endswith(".tmp.mp3"))
+# ---------- Audiolibros Jori y Cleo (reparto 26/11): mover a audio/<libro>/, armar capitulos.json y activar el botón en la app ----------
+def libros_nuevos():
+    orl = f"{R}/_nube/libros/orden.json"
+    if not os.path.exists(orl): return
+    import re as _re
+    for d in json.load(open(orl))["libros"]:
+        nl = sorted(glob.glob(f"{R}/_nube/nuevos_libros/{d['dir']}/*.mp3"))
+        nl = [x for x in nl if not x.endswith(".tmp.mp3")]
+        dest = f"{R}/audio/{d['dir']}"
+        if not nl and not os.path.exists(f"{dest}/capitulos.json"): continue
+        os.makedirs(dest, exist_ok=True)
+        for x in nl: shutil.move(x, f"{dest}/{os.path.basename(x)}")
+        g = json.load(open(f"{R}/_nube/libros/{d['dir']}/guion.json")); caps = []
+        for pt in g["partes"]:
+            f = f"{dest}/{pt['f']}"
+            if not os.path.exists(f): break   # solo en orden, sin huecos
+            r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f], capture_output=True, text=True)
+            caps.append({"f": pt["f"], "t": pt["t"], "d": round(float(r.stdout.strip() or 0))})
+        if not caps: continue
+        json.dump(caps, open(f"{dest}/capitulos.json", "w"), ensure_ascii=False)
+        ix = open(f"{R}/index.html").read()
+        m = _re.search(r'\{id:"' + _re.escape(d["id"]) + r'",[^\n]*', ix)
+        if m and "audio:" not in m.group(0):
+            ix = ix.replace(m.group(0), m.group(0).replace('file:', f'audio:"audio/{d["dir"]}/",file:', 1), 1)
+            open(f"{R}/index.html", "w").write(ix)
+        subprocess.run(["git", "add", f"audio/{d['dir']}", "index.html"], cwd=R)
+        print(f"audiolibro {d['dir']}: {len(caps)} partes publicadas ({len(nl)} nuevas)", flush=True)
+libros_nuevos()
+
 def publicar_app():
     app = f"{DIST}/app"; shutil.rmtree(app, ignore_errors=True)
     shutil.copytree(R, app, ignore=shutil.ignore_patterns(".git", ".github", "_nube", "README.md", ".DS_Store"))
