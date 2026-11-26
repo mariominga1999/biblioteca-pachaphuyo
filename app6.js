@@ -10,7 +10,7 @@
   function oscuroAhora(){const t=AJ().tema;if(t==="oscuro")return true;if(t==="claro")return false;if(t==="sistema")return matchMedia("(prefers-color-scheme: dark)").matches;return esNoche()}
   function aplicarTema(){const a=AJ(),osc=oscuroAhora();
     if(a.tema==="sistema")delete root.dataset.theme;else root.dataset.theme=osc?"dark":"light";
-    const mc=document.querySelector('meta[name="theme-color"]');if(mc)mc.content=osc?"#0d0d0f":"#f6f2ea";
+    const mc=document.querySelector('meta[name="theme-color"]');if(mc)mc.content=osc?"#09090b":"#f4f4f6";
     root.classList.toggle("sin-anim",!a.anim);root.classList.toggle("letra-grande",a.letraApp==="grande");
     // el lector de libros también cambia solo (de noche "Noche", de día vuelve al tema claro que elegiste)
     if(a.lectorAuto&&typeof S!=="undefined"&&typeof applySettings==="function"){

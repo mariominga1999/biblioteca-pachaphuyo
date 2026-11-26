@@ -1,0 +1,78 @@
+/* ---------- Diseño 2026 (26/11): letra moderna, colores limpios, tarjetas de vidrio, portadas nuevas ---------- */
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap");
+:root{--ui:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--r:20px;
+  --bg:#f4f4f6;--surface:#ffffff;--fg:#111114;--muted:#6b6b76;--line:#e6e6ec;--accent:#b8860b;--accent-fg:#fff;--oro:#e0a526;--oro2:#ffd36b;--glass:rgba(255,255,255,.72)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#09090b;--surface:#151519;--fg:#f4f4f5;--muted:#9a9aa6;--line:#26262d;--accent:#f5b93a;--accent-fg:#141006;--oro:#f5b93a;--oro2:#ffd77a;--glass:rgba(24,24,28,.72);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#09090b;--surface:#151519;--fg:#f4f4f5;--muted:#9a9aa6;--line:#26262d;--accent:#f5b93a;--accent-fg:#141006;--oro:#f5b93a;--oro2:#ffd77a;--glass:rgba(24,24,28,.72);color-scheme:dark}
+
+body{background:var(--bg);font-family:var(--ui);letter-spacing:-.005em;-webkit-font-smoothing:antialiased}
+body::before{background:radial-gradient(700px 360px at 100% -8%,color-mix(in srgb,var(--oro) 13%,transparent),transparent 65%),radial-gradient(600px 340px at -15% 0%,color-mix(in srgb,#7c5cff 9%,transparent),transparent 60%)!important}
+
+/* Adiós a la letra antigua: todo en sans moderna (el texto para leer se queda igual) */
+.brand h1,.brand small,.i7-hola b,.i7-ht b,.i7-bib b,.i7-cruz,.pt-hola b,.pg-info>b,#ajHoja h3,#nubeHoja h3,.xp-flota{font-family:var(--ui)!important}
+.brand small{letter-spacing:.08em!important;font-weight:700!important;font-size:11px!important;color:var(--muted)!important;text-transform:uppercase}
+.brand h1{font-size:30px!important;font-weight:800!important;letter-spacing:-.035em!important;text-transform:none!important;padding-bottom:0!important}
+.brand h1::after{display:none!important}
+.i7-hola b{font-size:30px!important;font-weight:800!important;letter-spacing:-.035em}
+.i7-hola small{font-weight:600;color:var(--muted)}
+.i7-ht b{font-size:19px!important;font-weight:800!important;letter-spacing:-.02em;line-height:1.15!important;text-transform:none}
+.i7-bib b{font-weight:800!important;letter-spacing:-.02em}
+.i7-cruz{font-weight:300!important}
+.sec h2,.i7-fila h3{font-family:var(--ui);font-weight:800!important;letter-spacing:-.02em;font-size:18px!important}
+.sec h2::before{display:none!important}
+
+/* Botones redondos de arriba: vidrio */
+.top .btn.ghost,.top button:not(.btn){background:var(--glass)!important;border:1px solid var(--line)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.btn:not(.ghost){background:var(--fg)!important;color:var(--bg)!important;box-shadow:none!important;font-weight:700}
+.i7-play{background:var(--oro)!important;color:#141006!important;box-shadow:0 8px 24px -8px color-mix(in srgb,var(--oro) 90%,transparent)!important}
+
+/* Tarjetas: esquinas grandes, sin bordes duros */
+#continue,.racha,.repaso,.fila,.nota,.idea,.bbplan,.bbseguir,.bbmini,.empty{border-radius:var(--r)!important}
+#continue,.racha,.repaso,.fila,.nota,.bbplan,.bbseguir,.bbmini{background:var(--surface)!important;border:1px solid var(--line)!important;box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 10px 30px -18px rgba(0,0,0,.35)!important}
+#continue{padding:14px!important;gap:14px!important;margin-top:16px!important}
+#continue .cv{width:58px!important}
+#continue .eyebrow{color:var(--oro)!important;letter-spacing:.06em!important}
+#continue .t{font-size:16px!important;letter-spacing:-.01em}
+.bar,.i7-bar{height:5px!important;border-radius:9px!important;background:color-mix(in srgb,var(--fg) 10%,transparent)!important}
+.bar i,.i7-bar i{background:linear-gradient(90deg,var(--oro),var(--oro2))!important;border-radius:9px}
+
+/* Tarjeta grande */
+.i7-hero{border-radius:26px!important;border:1px solid color-mix(in srgb,#fff 8%,transparent)!important}
+.i7-hero .cv{border-radius:12px!important}
+.i7-bib{border-radius:22px!important}
+.i7-hola .i7-chips span{border-radius:99px!important;font-weight:700}
+
+/* Portadas modernas: sin lomo de libro viejo, esquinas suaves, letra sans gruesa */
+.cv{border-radius:12px!important;box-shadow:0 12px 28px -14px rgba(0,0,0,.55)!important}
+.cv::after{inset:0!important;width:auto!important;background:linear-gradient(160deg,rgba(255,255,255,.16),transparent 38%,transparent 62%,rgba(0,0,0,.28))!important}
+.gen{padding:12% 11% 11%!important}
+.gen .gt{font-family:var(--ui)!important;font-weight:800!important;letter-spacing:-.025em;line-height:1.08!important}
+.gen .ga{letter-spacing:.06em!important;font-weight:700!important}
+.gen .rule{width:22%!important;height:3px!important;border-radius:3px;opacity:.85!important}
+.i7-cd b,.book .bt{font-weight:700!important;letter-spacing:-.01em}
+.i7-voz{border-radius:99px!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+
+/* Categorías */
+.tile{border-radius:18px!important}
+
+/* Barra de abajo flotante tipo píldora */
+@media (max-width:999px){
+  #tabbar{left:12px!important;right:12px!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;border-radius:24px!important;
+    border:1px solid var(--line)!important;background:var(--glass)!important;backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);
+    box-shadow:0 16px 40px -16px rgba(0,0,0,.5)!important;padding:6px!important;padding-bottom:6px!important}
+  #tabbar button{border-radius:18px!important;font-weight:700!important;font-size:10.5px!important;padding-top:7px!important;padding-bottom:6px!important}
+  #tabbar button.on{background:color-mix(in srgb,var(--oro) 16%,transparent)!important;color:var(--oro)!important}
+  #tabbar button.on::before{display:none!important}
+  #library{padding-bottom:110px!important}
+}
+#tabbar .i7-ic svg{stroke-width:2}
+@media (min-width:1000px){#tabbar{background:var(--glass)!important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+  #tabbar button.on{background:color-mix(in srgb,var(--oro) 14%,transparent)!important;color:var(--oro)!important}}
+
+/* Entrada suave de las filas */
+.i7>*{animation:i7in .45s cubic-bezier(.2,.8,.2,1) both}
+.i7>*:nth-child(2){animation-delay:.04s}.i7>*:nth-child(3){animation-delay:.08s}.i7>*:nth-child(4){animation-delay:.12s}.i7>*:nth-child(5){animation-delay:.16s}
+@keyframes i7in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.i7>*{animation:none}}
+/* "Seguir leyendo" (libro) ahora va debajo de la tarjeta grande */
+#continue.i7-libro{margin:0 0 6px!important}
