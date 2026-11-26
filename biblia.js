@@ -47,7 +47,7 @@ function bbCallar(){if(BB.puente)return;BB.leyendo=false;try{speechSynthesis.can
 /* Voz Gemini grabada (biblia/audio/<LIB>/<cap>.mp3); si el capítulo aún no tiene, usa la voz del celular */
 let BBAUD=new Set();fetch("biblia/audio.json",{cache:"no-cache"}).then(r=>r.ok?r.json():[]).then(a=>BBAUD=new Set(a)).catch(()=>{});
 const bbUrl=k=>(typeof AUD==="function"?AUD("biblia/audio/"+k+".mp3"):"biblia/audio/"+k+".mp3");
-function bbGrab(k,textos,onIdx,onFin){if(!BB.puente)BB.libros=0;bbCallar();const au=BB.au||(BB.au=new Audio());au.preload="auto";const u=new URL(bbUrl(k),location.href).href;if(au.src!==u)au.src=u;au.playbackRate=LS.get("bbVel",0.95)/0.95;
+function bbGrab(k,textos,onIdx,onFin){if(!BB.puente)BB.nLib=0;bbCallar();const au=BB.au||(BB.au=new Audio());au.preload="auto";const u=new URL(bbUrl(k),location.href).href;if(au.src!==u)au.src=u;au.playbackRate=LS.get("bbVel",0.95)/0.95;
   const pesos=textos.map(t=>t.length+12),tot=pesos.reduce((a,b)=>a+b,0);let ult=-1;BB.leyendo=true;
   au.ontimeupdate=()=>{if(!au.duration)return;let x=au.currentTime/au.duration*tot,i=0;while(i<pesos.length-1&&x>pesos[i]){x-=pesos[i];i++}if(i!==ult){ult=i;onIdx&&onIdx(i)}};
   au.onended=()=>{BB.leyendo=false;onFin&&onFin(true)};au.onerror=()=>{BB.leyendo=false;bbHablar(textos,onIdx,onFin)};
@@ -57,7 +57,7 @@ function bbGrab(k,textos,onIdx,onFin){if(!BB.puente)BB.libros=0;bbCallar();const
 function bbSigGrab(c,ch){if(!BB.idx)return null;let i=BB.idx.findIndex(b=>b.c===c),n=ch+1;if(i<0)return null;
   for(let g=0;g<1400;g++){if(n>BB.idx[i].k){i++;n=1;if(i>=BB.idx.length)return null}const k=BB.idx[i].c+"/"+n;if(BBAUD.has(k))return{c:BB.idx[i].c,ch:n};n++}return null}
 function bbContinuar(c,ch){const nx=bbSigGrab(c,ch);if(!nx){toast("🎧 Terminaste todo lo que hay grabado",3500);return}
-  if(nx.c!==c){BB.libros=(BB.libros||0)+1;if(BB.libros>=3){BB.libros=0;toast("🌙 Terminaste 3 libros. Buenas noches",4000);return}}
+  if(nx.c!==c){BB.nLib=(BB.nLib||0)+1;if(BB.nLib>=3){BB.nLib=0;toast("🌙 Terminaste 3 libros. Buenas noches",4000);return}}
   BB.puente=true;const a=BB.au;a.src=bbUrl(nx.c+"/"+nx.ch);a.play().catch(()=>{});BB.leyendo=true;
   abrirCap(nx.c,nx.ch).then(()=>{const p=$("#lcPlay");BB.leyendo=false;if(p)p.click()}).catch(()=>{a.onended=null}).finally(()=>{BB.puente=false})}
 
