@@ -1,0 +1,39 @@
+name: Grabar Biblia
+on:
+  schedule:
+    - cron: "41 8 * * *"    # 3:41 am Lima (la cuota gratis de Gemini se renueva a las 3:00 am)
+    - cron: "41 20 * * *"   # 3:41 pm Lima (por si quedó cuota)
+  workflow_dispatch: {}
+concurrency: { group: biblia, cancel-in-progress: false }
+permissions: { contents: write }
+jobs:
+  grabar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - name: Herramientas
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q "google-genai==3.1.0"
+          npm install -g surge@0.23.1
+      - name: Grabar con Gemini
+        env:
+          GEMINI_KEYS: ${{ secrets.GEMINI_KEYS }}
+          MINUTOS: "80"
+        run: python _nube/grabar.py
+      - name: Subir a la app
+        env:
+          SURGE_LOGIN: ${{ secrets.SURGE_LOGIN }}
+          SURGE_TOKEN: ${{ secrets.SURGE_TOKEN }}
+        run: python _nube/publicar.py
+      - name: Guardar avance
+        run: |
+          git config user.name "robot-biblia"
+          git config user.email "robot-biblia@users.noreply.github.com"
+          git add audio-map.json biblia/audio.json
+          git diff --cached --quiet || (git commit -m "Biblia: nuevas pistas grabadas" && git push)
