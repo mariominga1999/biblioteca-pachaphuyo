@@ -28,7 +28,7 @@ body::before{background:radial-gradient(700px 360px at 100% -8%,color-mix(in srg
 
 /* Tarjetas: esquinas grandes, sin bordes duros */
 #continue,.racha,.repaso,.fila,.nota,.idea,.bbplan,.bbseguir,.bbmini,.empty{border-radius:var(--r)!important}
-#continue,.racha,.repaso,.fila,.nota,.bbplan,.bbseguir,.bbmini{background:var(--surface)!important;border:1px solid var(--line)!important;box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 10px 30px -18px rgba(0,0,0,.35)!important}
+#continue,.racha,.repaso,.fila,.nota,.bbseguir{background:var(--surface)!important;border:1px solid var(--line)!important;box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 10px 30px -18px rgba(0,0,0,.35)!important}
 #continue{padding:14px!important;gap:14px!important;margin-top:16px!important}
 #continue .cv{width:58px!important}
 #continue .eyebrow{color:var(--oro)!important;letter-spacing:.06em!important}
