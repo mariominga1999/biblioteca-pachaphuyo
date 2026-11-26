@@ -41,7 +41,7 @@
     if(h){const tot=(h.voz&&h.voz.n)||10,i=LS.get("rp:"+h.id,0)||0,pct=Math.max(4,Math.min(100,Math.round(i/tot*100)));
       hero.style.setProperty("--c",(h.c&&h.c[0])||"#333");
       hero.appendChild(coverEl({title:h.titulo,author:h.autor,c:h.c,type:"res"}));
-      hero.insertAdjacentHTML("beforeend",`<div class="i7-ht"><small>Sigue escuchando</small><b>${esc(h.titulo)}</b><span>${esc(h.autor)}</span><div class="i7-bar"><i style="width:${pct}%"></i></div><em>${pct}% · ${h.minutos} min</em></div><span class="i7-play">${PLAY}</span>`);
+      hero.insertAdjacentHTML("beforeend",`<div class="i7-ht"><small>Continúa</small><b>${esc(h.titulo)}</b><span>${esc(h.autor)}</span><div class="i7-bar"><i style="width:${pct}%"></i></div><em>${pct}% · ${h.minutos} min</em></div><span class="i7-play">${PLAY}</span>`);
       hero.onclick=()=>abrirRes(h.id)}
     else{const bb=await heroBiblia();hero.classList.add("bib");
       hero.insertAdjacentHTML("beforeend",`<div class="i7-cruz">✝</div><div class="i7-ht"><small>${bb.ult?"Sigue escuchando":"Empieza hoy"}</small><b>La Biblia</b><span>${esc(bb.nom)}</span></div><span class="i7-play">${PLAY}</span>`);
@@ -60,7 +60,8 @@
     const f3=fila(g[0]?"Para ti · "+esc(g[0]):"Para ti",para,r=>(tieneVoz(r)?"🎧 ":"📖 ")+r.minutos+" min");
     const f4=fila("Ya terminaste ✓",leidos,()=>"Repasar");
     [f3,f4].forEach(f=>f&&fr.appendChild(f));
-    if(tok!==SEQ)return;box.className="i7";box.replaceChildren(...fr.childNodes)}
+    if(tok!==SEQ)return;box.className="i7";box.replaceChildren(...fr.childNodes);
+    const ct=$("#continue");if(ct&&h&&!ct.hidden&&ct.textContent.includes(h.titulo))ct.hidden=true}
 
   const p0=window.pintarHoy;
   window.pintarHoy=function(){const r=p0.apply(this,arguments);pintar();return r};
