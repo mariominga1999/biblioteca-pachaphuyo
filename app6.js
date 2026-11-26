@@ -87,7 +87,7 @@
       if(ocupado&&!aMano){if(!$("#nuevaVer")){document.body.insertAdjacentHTML("beforeend",`<button id="nuevaVer">✨ Hay mejoras nuevas · Toca para actualizar</button>`);$("#nuevaVer").onclick=()=>location.reload()}return}
       try{sessionStorage.setItem("recienAct","1")}catch(e){}location.reload()}
     else if(aMano)toast("✅ Ya tienes la última versión")}catch(e){if(aMano)toast("Sin internet: se actualizará cuando vuelva la señal")}}
-  buscarVersion(false);setInterval(()=>buscarVersion(false),15*60000);
+  buscarVersion(false);setInterval(()=>buscarVersion(false),15*60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)buscarVersion(false)});
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)buscarVersion(false)});
   try{if(sessionStorage.getItem("recienAct")){sessionStorage.removeItem("recienAct");setTimeout(()=>toast("✨ App actualizada con mejoras nuevas",3500),1200)}}catch(e){}
   navigator.serviceWorker?.getRegistration?.().then(r=>{if(r){setInterval(()=>r.update().catch(()=>{}),30*60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update().catch(()=>{})})}});
