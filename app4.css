@@ -1,0 +1,23 @@
+/* Botones de página del lector: discretos, se ven al pasar el mouse o siempre en pantallas anchas */
+.pgbtn{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:44px;height:64px;border:0;border-radius:12px;background:color-mix(in srgb,var(--rpanel,#fff) 70%,transparent);color:var(--rfg,#222);display:grid;place-items:center;opacity:.35;transition:opacity .2s;cursor:pointer}
+.pgbtn svg{width:26px;height:26px}
+.pgbtn:hover,.pgbtn:focus-visible{opacity:.95}
+#pgPrev{left:6px}#pgNext{right:6px}
+@media (hover:none){.pgbtn{opacity:.18;width:36px}}
+#pdfwrap:not([hidden])~.pgbtn{display:none}
+.seg.segw{flex-wrap:wrap}.seg.segw button{flex:1 1 30%}
+/* Letra de los resúmenes ajustable */
+#sumBody p{font-size:var(--rs,18px)!important;font-family:var(--rf,var(--read-serif))!important}
+#sumBody ul{font-size:calc(var(--rs,18px) - 1px)!important;font-family:var(--rf,var(--read-serif))!important}
+#sumBody h2{font-family:var(--rf,var(--read-serif))!important;font-size:calc(var(--rs,18px) + 7px)!important}
+#sum header .rsz{font-weight:800;font-size:13px;min-width:34px}
+/* Para ti */
+#paraTi{border:1px solid color-mix(in srgb,var(--oro,#d4af37) 35%,var(--line));border-radius:18px;padding:14px;margin:0 0 14px;background:linear-gradient(160deg,var(--surface),color-mix(in srgb,var(--oro,#d4af37) 8%,var(--surface)))}
+.pt-hola b{display:block;font-family:Cinzel,serif;font-size:18px}.pt-hola span{display:block;color:var(--muted);font-size:14px;line-height:1.45;margin-top:4px}
+.pt-sec{display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:13px;margin:14px 0 6px}
+.pt-ok{border:1px solid var(--line);background:none;border-radius:99px;padding:4px 10px;font-size:12px;color:var(--muted)}
+.pt-nov,.pt-mas{font-size:13px;color:var(--muted);margin:0 0 6px}
+.pt-it{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:var(--bg);border-radius:12px;padding:8px;margin:4px 0;color:var(--fg)}
+.pt-c{width:34px;height:46px;border-radius:5px;flex:none;box-shadow:0 2px 6px #0003}
+.pt-tx{min-width:0}.pt-tx b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pt-tx small{color:var(--muted);font-size:12px}
+.sec .tgl{border:1px solid var(--line);background:none;border-radius:99px;padding:5px 10px;font-size:12px;color:var(--muted);margin-left:auto}

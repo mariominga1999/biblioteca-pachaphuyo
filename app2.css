@@ -1,0 +1,67 @@
+/* ---------- Pestañas, Explorar, Mis ideas, anotador ---------- */
+#library{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+#tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:var(--surface);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 20px -12px #0004}
+#tabbar button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:700;color:var(--muted);padding:6px 0;border-radius:12px}
+#tabbar button span{font-size:21px;line-height:1;filter:grayscale(1);opacity:.65}
+#tabbar button.on{color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+#tabbar button.on span{filter:none;opacity:1}
+#reader:not([hidden])~#tabbar,body.sin-tabs #tabbar{display:none}
+
+.buscar{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 0 10px}
+.buscar input{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:14px;padding:13px 14px 13px 42px;font:600 16px var(--ui);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:13px center;background-size:20px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{border:0;border-radius:16px;padding:14px;text-align:left;color:#fff;min-height:84px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 6px 16px -10px #0007}
+.tile b{font-size:15px;line-height:1.2}
+.tile span{font-size:24px}
+.tile small{font-size:12px;opacity:.85;font-weight:700}
+.lista{display:flex;flex-direction:column;gap:10px}
+.fila{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:left;width:100%;box-sizing:border-box}
+.fila .cv{width:48px;flex:none;border-radius:3px 6px 6px 3px}
+.fila .cv .gen{padding:4px}.fila .cv .gt{font-size:7px}.fila .cv .ga{font-size:5px}
+.fila .ic{width:48px;height:48px;flex:none;border-radius:12px;display:grid;place-items:center;font-size:24px;background:var(--bg)}
+.fila div.m{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.fila b{font-size:14px;line-height:1.25}
+.fila span{font-size:12px;color:var(--muted)}
+.fila .tipo{font-size:11px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+.ext{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ext a{display:flex;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;text-decoration:none;color:var(--fg);font-size:13px;font-weight:700}
+.ext a small{display:block;font-weight:600;color:var(--muted);font-size:11px}
+.vacio{color:var(--muted);font-size:14px;text-align:center;padding:24px 10px}
+
+/* Mis ideas */
+.ideas-top{display:flex;gap:8px;align-items:center;margin:14px 0 10px}
+.ideas-top .btn{flex:none}
+.nota{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.nota .q{border-left:3px solid var(--accent);padding-left:10px;font:italic 15px/1.5 var(--read-serif);color:var(--muted)}
+.nota .t{font:500 16px/1.5 var(--read-serif);white-space:pre-wrap}
+.nota .pie{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.nota .pie .tg{background:var(--bg);border-radius:99px;padding:2px 9px;font-weight:800;color:var(--fg)}
+.nota .pie button{border:0;background:none;color:var(--muted);font-size:13px;padding:2px 4px}
+.nota.hecho .t{text-decoration:line-through;opacity:.6}
+.chk{width:22px;height:22px;accent-color:var(--accent)}
+
+/* Hoja para anotar */
+#anota{position:fixed;inset:0;z-index:70;background:#0007;display:flex;align-items:flex-end;justify-content:center}
+#anota .hoja{background:var(--surface);color:var(--fg);width:min(640px,100%);border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;max-height:88vh;overflow:auto}
+#anota h3{margin:0;font-size:16px}
+#anota .de{font-size:12px;color:var(--muted)}
+#anota textarea{width:100%;box-sizing:border-box;min-height:120px;border:1px solid var(--line);border-radius:12px;padding:12px;font:16px/1.5 var(--ui);background:var(--bg);color:var(--fg);resize:vertical}
+#anota .tags{display:flex;gap:6px;flex-wrap:wrap}
+#anota .tags button{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:7px 12px;font-size:13px;font-weight:700}
+#anota .tags button.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+#anota .acc{display:flex;gap:8px}
+#anota .acc .btn{flex:1;justify-content:center}
+
+/* Guía */
+#guia{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+#guia header{display:flex;align-items:center;gap:10px;padding:10px 12px}
+#guia header .t{flex:1;font-weight:800;font-size:14px}
+#guiaBody{flex:1;overflow-y:auto;padding:6px max(18px,calc((100% - 680px)/2)) 40px;font:400 17px/1.65 var(--read-serif)}
+#guiaBody h1{font:700 26px/1.25 var(--read-serif)}
+#guiaBody h2{font:800 19px/1.3 var(--ui);margin:28px 0 8px;color:var(--accent)}
+#guiaBody h3{font:800 16px/1.3 var(--ui);margin:20px 0 6px}
+#guiaBody li{margin:6px 0}
+#guiaBody a{color:var(--accent);word-break:break-word}
+#guiaBody .aviso{background:#f59e0b22;border:1px solid #f59e0b66;border-radius:12px;padding:10px 12px;font:600 14px/1.5 var(--ui)}
+.herr{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.herr button{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:8px 12px;font-size:13px;font-weight:700}

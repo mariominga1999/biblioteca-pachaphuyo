@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "sh.surge.biblioteca_pachaphuyo.twa",
+        "sha256_cert_fingerprints": ["42:4F:CB:82:83:C9:C5:C3:3E:0B:75:E1:C5:7D:89:9E:F7:35:DA:4A:D5:83:7C:ED:E5:7F:26:10:03:62:1F:0A"]
+      }
+    }]

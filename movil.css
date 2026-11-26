@@ -1,0 +1,40 @@
+/* ---------- Optimización Android + Mac (25/11) ---------- */
+/* Toques rápidos sin zoom por doble toque y sin destello gris */
+button,a,[role=button],.bbplan,.bblibros button,.bbcaps button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+/* Que el scroll de una ventana no arrastre la página de atrás */
+#lcTxt,#bbHoja .panel,#sumBody,#tarjBody,#player{overscroll-behavior:contain}
+/* Listas largas: el celular solo dibuja lo que se ve */
+.grid>*,.bbfav,.bbdia{content-visibility:auto;contain-intrinsic-size:auto 160px}
+img{content-visibility:auto}
+@media (hover:hover) and (pointer:fine){
+  button,a,[role=button],.bbplan{cursor:pointer}
+  .bbplan,.bblibros button,.bbseguir,.bbmini{transition:transform .15s,box-shadow .15s}
+  .bbplan:hover,.bbseguir:hover,.bbmini:hover{transform:translateY(-2px);box-shadow:0 10px 24px -14px #0007}
+  .bblibros button:hover,.bbcaps button:hover{border-color:var(--accent)}
+  #lcTxt::-webkit-scrollbar,#sumBody::-webkit-scrollbar{width:10px}
+  #lcTxt::-webkit-scrollbar-thumb,#sumBody::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--fg) 18%,transparent);border-radius:9px;border:3px solid transparent;background-clip:padding-box}
+}
+/* Lector de la Biblia: renglones cómodos en pantallas anchas */
+#lcTxt{padding-left:max(20px,calc((100% - 700px)/2));padding-right:max(20px,calc((100% - 700px)/2))}
+#bbHoja .panel{margin:0 auto;max-width:640px}
+#lcSel{max-width:420px;margin:0 auto}
+
+/* ---------- Mac / pantallas grandes: menú lateral y contenido centrado ---------- */
+@media (min-width:1000px){
+  body:not(.sin-tabs) #library{padding-left:252px!important;max-width:1440px}
+  #tabbar{top:0;bottom:0;right:auto;width:220px;box-sizing:border-box;flex-direction:column;justify-content:flex-start;gap:4px;
+    padding:28px 14px;border-top:0;border-right:1px solid var(--line);box-shadow:none}
+  #tabbar button{flex:none!important;display:flex!important;flex-direction:row!important;align-items:center;gap:12px;
+    font-size:15px!important;font-weight:700;padding:11px 14px!important;border-radius:12px;text-align:left;width:100%}
+  #tabbar button span{font-size:20px;margin:0!important}
+  #tabbar{padding-top:84px!important}
+  #tabbar button{position:relative}
+  #tabbar button.on::before{top:22%;bottom:22%;left:-14px;right:auto;width:4px;height:auto;border-radius:0 4px 4px 0}
+  #tabbar button.on{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+  #tabbar button:hover:not(.on){background:color-mix(in srgb,var(--fg) 6%,transparent)}
+  #tabInicio,#tabBiblia,#tabIdeas,#tabExplorar{max-width:880px;margin-left:auto;margin-right:auto}
+  .bbplanes{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .bblibros{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .bbcaps{grid-template-columns:repeat(10,1fr)}
+  #bbHoja .panel{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);width:min(640px,90vw);border-radius:22px;max-height:80vh}
+}

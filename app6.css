@@ -1,0 +1,49 @@
+/* Tarjeta de progreso: anillo de minutos, nivel y logros */
+#progBox{display:flex;gap:14px;align-items:center;border:1px solid color-mix(in srgb,var(--oro) 30%,var(--line));border-radius:18px;padding:14px;margin:12px 0;background:var(--surface);cursor:pointer;position:relative;overflow:hidden}
+#progBox::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,color-mix(in srgb,var(--oro) 14%,transparent) 50%,transparent 70%);transform:translateX(-100%);animation:brilla 5s ease-in-out infinite;pointer-events:none}
+@keyframes brilla{0%,60%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.pg-anillo{position:relative;width:84px;height:84px;flex:none}
+.pg-anillo svg{width:100%;height:100%;transform:rotate(-90deg)}
+.pg-f{fill:none;stroke:var(--line);stroke-width:7}
+.pg-v{fill:none;stroke:var(--oro);stroke-width:7;stroke-linecap:round;transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1);animation:llenar 1.4s cubic-bezier(.2,.8,.2,1)}
+@keyframes llenar{from{stroke-dashoffset:213}}
+.pg-n{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.pg-n b{font:800 22px/1 var(--ui)}.pg-n small{font-size:10px;color:var(--muted)}
+.pg-info{flex:1;min-width:0}
+.pg-info small{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--oro);font-weight:800}
+.pg-info>b{display:block;font-family:Cinzel,serif;font-size:19px;margin:2px 0 6px}
+.pg-info span{display:block;font-size:12px;color:var(--muted);margin-top:6px}
+.pg-bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.pg-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--oro2),var(--oro));animation:barra 1.3s cubic-bezier(.2,.8,.2,1)}
+@keyframes barra{from{width:0}}
+.pg-logros{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap}
+.pg-logros i{font-style:normal;font-size:15px;filter:grayscale(1);opacity:.3;transition:.3s}
+.pg-logros i.on{filter:none;opacity:1;animation:pop .5s ease both}
+/* Hoja de ajustes y logros */
+#ajHoja{position:fixed;inset:0;z-index:75;background:#0008;display:flex;align-items:flex-end;justify-content:center}
+#ajHoja[hidden]{display:none}
+#ajHoja .hoja{background:var(--surface);color:var(--fg);width:min(560px,100%);max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;border-top:3px solid var(--oro);animation:hojaSube .3s cubic-bezier(.2,.8,.2,1) both}
+#ajHoja h3{margin:0;font-family:Cinzel,serif}
+.aj{display:flex;flex-direction:column;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
+.aj>span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--muted)}
+.aj small{font-size:12px;color:var(--muted)}
+.aj-seg{display:flex;flex-wrap:wrap;gap:6px}
+.aj-seg button{flex:1 1 40%;border:1px solid var(--line);background:none;color:var(--fg);border-radius:12px;padding:10px 8px;font:700 13px var(--ui)}
+.aj-seg button.on{background:linear-gradient(135deg,var(--oro2),var(--oro));color:#1a1408;border-color:var(--oro)}
+.lg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.lg{border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;opacity:.35;filter:grayscale(1)}
+.lg.on{opacity:1;filter:none;border-color:var(--oro);background:color-mix(in srgb,var(--oro) 10%,var(--surface))}
+.lg span{font-size:26px;display:block}.lg small{font-size:11px;font-weight:700}
+.lg-nota{font-size:12px;color:var(--muted);line-height:1.5;margin:0}
+/* Aviso de versión nueva y puntos flotantes */
+#nuevaVer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:95;border:0;border-radius:99px;padding:12px 18px;font:800 13px var(--ui);background:linear-gradient(135deg,var(--oro2),var(--oro));color:#1a1408;box-shadow:0 10px 30px -10px #000a;animation:subir .4s ease both}
+.xp-flota{position:fixed;left:50%;top:40%;transform:translateX(-50%);z-index:96;font:900 30px Cinzel,serif;color:var(--oro);text-shadow:0 4px 18px #0008;animation:flota 2.2s ease forwards;pointer-events:none}
+@keyframes flota{0%{opacity:0;transform:translate(-50%,20px) scale(.6)}20%{opacity:1;transform:translate(-50%,0) scale(1.1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60px) scale(1)}}
+/* Más vida: tarjetas que se levantan, portadas con brillo */
+.rc .cv{box-shadow:0 10px 24px -14px #000c}
+.rc:hover .cv,.rc:focus-visible .cv{transform:translateY(-6px) rotate(-1deg)}
+.pt-it{transition:transform .15s ease,background .2s}.pt-it:active{transform:scale(.97)}
+.pt-it:hover{background:color-mix(in srgb,var(--oro) 8%,var(--bg))}
+.letra-grande body,.letra-grande{font-size:112%}
+.letra-grande .bt,.letra-grande .pt-tx b{font-size:15px!important}
+.sin-anim *,.sin-anim *::before,.sin-anim *::after{animation:none!important;transition:none!important}
