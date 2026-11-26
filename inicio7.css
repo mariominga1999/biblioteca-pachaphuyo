@@ -1,0 +1,43 @@
+/* Inicio 2026 */
+#paraTi.i7{border:0;background:none;padding:0;margin:0 0 10px}
+#rachaBox{display:none!important}
+.i7-hola{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:4px 2px 14px}
+.i7-hola small{display:block;font-size:13px;color:var(--muted);font-weight:600}
+.i7-hola b{display:block;font:700 28px/1.05 Cinzel,serif}
+.i7-chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.i7-chips span{font:800 12px var(--ui);padding:6px 10px;border-radius:99px;background:var(--surface);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.i7-chips span.on{color:#1a1408;background:linear-gradient(135deg,var(--oro2),var(--oro));border-color:transparent}
+.i7-hero{--c:#2a2a2a;position:relative;display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;border-radius:22px;padding:16px;color:#fff;overflow:hidden;cursor:pointer;
+  background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--c) 85%,#fff 0%) 0%,color-mix(in srgb,var(--c) 45%,#000) 55%,#0b0b0d 100%);box-shadow:0 18px 40px -22px #000c}
+.i7-hero.bib,.i7-bib{background:radial-gradient(120% 140% at 0% 0%,#24365e 0%,#111a30 55%,#07090f 100%)}
+.i7-hero .cv{width:92px;flex:none;box-shadow:0 14px 26px -10px #000}
+.i7-ht{flex:1;min-width:0}
+.i7-ht small,.i7-bib small{display:block;font:800 11px var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--oro2)}
+.i7-ht b{display:block;font:700 20px/1.15 Cinzel,serif;margin:4px 0 2px;text-wrap:balance}
+.i7-ht span{display:block;font-size:13px;opacity:.75}
+.i7-ht em{display:block;font-style:normal;font-size:12px;opacity:.7;margin-top:5px}
+.i7-bar{height:5px;border-radius:99px;background:#ffffff26;margin-top:10px;overflow:hidden}
+.i7-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--oro2),var(--oro))}
+.i7-play{flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;color:#1a1408;background:linear-gradient(135deg,var(--oro2),var(--oro));box-shadow:0 8px 22px -6px color-mix(in srgb,var(--oro) 70%,transparent);animation:i7lat 2.6s ease-in-out infinite}
+.i7-play svg{width:26px;height:26px;margin-left:3px}
+@keyframes i7lat{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.i7-cruz{flex:none;width:64px;height:84px;border-radius:12px;display:grid;place-items:center;font:700 40px Cinzel,serif;color:var(--oro2);background:linear-gradient(160deg,#1c2b4d,#0a1020);border:1px solid #d4af3755}
+.i7-bib{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;border-radius:20px;padding:14px;color:#fff;margin:18px 0 4px;cursor:pointer}
+.i7-bib>div:nth-child(2){flex:1;min-width:0}
+.i7-bib b{display:block;font:700 17px/1.2 Cinzel,serif;margin:3px 0}
+.i7-bib span:not(.i7-play){display:block;font-size:12px;opacity:.72}
+.i7-bib .i7-play{width:46px;height:46px}
+.i7-hero:active,.i7-bib:active,.i7-cd:active{transform:scale(.98)}
+.i7-fila{margin-top:20px}
+.i7-fila h3{margin:0 2px 10px;font:800 17px var(--ui)}
+.i7-carr{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:2px 16px 8px;scrollbar-width:none}
+.i7-carr::-webkit-scrollbar{display:none}
+.i7-cd{position:relative;flex:0 0 118px;scroll-snap-align:start;border:0;background:none;padding:0;text-align:left;color:var(--fg);cursor:pointer;transition:transform .15s}
+.i7-cd .cv{width:118px;margin-bottom:8px}
+.i7-cd b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:1.25}
+.i7-cd small{display:block;font-size:11.5px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.i7-voz{position:absolute;top:6px;right:6px;font-style:normal;font-size:12px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#000a;backdrop-filter:blur(4px)}
+#tabbar button span.i7-ic{filter:none!important;opacity:1!important;font-size:0}
+#tabbar button span.i7-ic svg{width:24px;height:24px;display:block}
+#tabbar button.on span.i7-ic svg{stroke-width:2.2}
+@media (min-width:900px){.i7-carr{margin:0;padding:2px 0 8px}.i7-cd,.i7-cd .cv{flex-basis:140px;width:140px}}
