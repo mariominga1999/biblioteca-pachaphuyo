@@ -1,0 +1,40 @@
+/* Fila de audiolibros completos */
+.al-carr{display:flex;flex-direction:column;gap:12px}
+.al-cd{position:relative;display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:1px solid var(--line);border-radius:22px;padding:12px;overflow:hidden;isolation:isolate;
+  background:linear-gradient(120deg,color-mix(in srgb,var(--c) 32%,var(--surface)),var(--surface) 70%);color:var(--fg);box-shadow:0 14px 34px -20px rgba(0,0,0,.6);font-family:var(--ui)}
+.al-cd .cv{width:74px;flex:none;aspect-ratio:2/3}
+.al-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.al-tx b{font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.al-tx span{font-size:13px;color:var(--muted);font-weight:600}
+.al-tx small{font-size:12px;color:var(--muted);font-weight:700}
+.al-tx .i7-bar{margin-top:6px}
+.al-new,.al-sig{align-self:flex-start;font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:99px;background:var(--oro);color:#141006}
+.al-sig{background:color-mix(in srgb,var(--oro) 20%,transparent);color:var(--oro)}
+.al-new{animation:anLate 2.4s ease-in-out infinite}
+.al-cd .i7-play{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center}
+.al-cd .i7-play svg{width:22px;height:22px}
+.al-cd:active{transform:scale(.97)}
+
+/* Reproductor moderno (dorado, vidrio, portada grande) */
+html body #player{background:radial-gradient(120% 60% at 50% 0%,color-mix(in srgb,var(--pc,#f5b93a) 38%,#09090b),#09090b 70%)!important;color:#f4f4f5!important;font-family:var(--ui)}
+html body #player .tag{font-family:var(--ui);font-weight:800;letter-spacing:.1em;color:#a1a1aa!important}
+html body #player .ib{background:rgba(255,255,255,.07)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+html body #player .pcv{flex:none!important;width:min(62vw,250px)!important;border-radius:18px!important;margin:18px 0 16px!important;box-shadow:0 30px 70px -20px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.08)!important;transition:transform .5s cubic-bezier(.3,1.4,.4,1)}
+html body #player.sonando .pcv{transform:scale(1.04)}
+html body #player .pcv .cv{border-radius:18px!important}
+html body #player h2{font:800 24px/1.15 var(--ui)!important;letter-spacing:-.03em}
+html body #player .pch{color:#a1a1aa!important;font-weight:600}
+html body #player input[type=range]{-webkit-appearance:none;appearance:none;height:6px;border-radius:9px;background:rgba(255,255,255,.14);accent-color:#f5b93a}
+html body #player input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px rgba(245,185,58,.35)}
+html body #player h2,html body #player .pch,html body #player .pbar,html body #player .pctl,html body #player .ptop{flex:none}
+html body #player .ptime{color:#a1a1aa!important;margin-top:6px}
+html body #player .pctl .ib:not(.pp){background:none!important}
+html body #player .pp{background:linear-gradient(135deg,#ffd77a,#f5b93a)!important;color:#141006!important;box-shadow:0 14px 40px -10px #f5b93acc!important}
+html body #player .chip{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.1)!important;color:#e4e4e7!important;font-family:var(--ui)!important}
+html body #player .chip[aria-pressed=true]{background:#f5b93a!important;color:#141006!important;border-color:#f5b93a!important}
+html body #player .lbl{color:#a1a1aa!important;font-family:var(--ui)}
+html body #player .sleepinfo{color:#f5b93a!important}
+html body #player .caps{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:6px}
+html body #player .caps button{border-radius:14px!important;color:#d4d4d8!important;font-family:var(--ui)!important}
+html body #player .caps button[aria-current=true]{background:rgba(245,185,58,.16)!important;color:#ffd77a!important}
+html body #player .pcv .gen .gt{font-size:26px!important}
