@@ -16,11 +16,11 @@ def surge(carpeta, dominio):
 
 def bajar(url, dest):
     os.makedirs(os.path.dirname(dest), exist_ok=True)
-    for i in range(4):
+    for i in range(10):  # Surge a veces da 504 por varios minutos: esperar hasta ~14 min antes de rendirse
         try:
             with urllib.request.urlopen(url, timeout=120) as r, open(dest, "wb") as f: shutil.copyfileobj(r, f)
             return
-        except Exception as e: print("  reintento bajar", url, e, flush=True); time.sleep(5 * (i + 1))
+        except Exception as e: print("  reintento bajar", url, e, flush=True); time.sleep(15 * (i + 1))
     raise SystemExit(f"no se pudo bajar {url}")
 
 plan = json.load(open(f"{R}/_nube/plan.json")); S = plan["sitios"]
