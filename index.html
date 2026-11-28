@@ -612,6 +612,9 @@ au.addEventListener("timeupdate",()=>{const d=au.duration||P.caps[P.i]?.d||0;$("
   if(!$("#pSeek").dragging)$("#pSeek").value=d?Math.round(au.currentTime/d*1000):0;if(Math.floor(au.currentTime)%5===0)savePos()});
 au.addEventListener("play",()=>{$("#pPlay").innerHTML=IC_PAUSE;$("#pPlay").setAttribute("aria-label","Pausa")});
 au.addEventListener("pause",()=>{$("#pPlay").innerHTML=IC_PLAY;$("#pPlay").setAttribute("aria-label","Reproducir");savePos()});
+/* Precarga la siguiente parte 90 s antes del final: con la pantalla apagada el cambio es inmediato */
+au.addEventListener("timeupdate",()=>{try{if(!au.duration||au.duration-au.currentTime>90||!P.caps||P.i>=P.caps.length-1)return;const n=P.i+1;if(P.preN===n&&P.preB===P.b)return;P.preN=n;P.preB=P.b;
+  const t=document.createElement("audio");t.preload="auto";t.muted=true;window.__preAud=t;t.src=P.b.audio+P.caps[n].f;t.load()}catch(e){}});
 au.addEventListener("ended",()=>{if(P.fin){P.fin=false;au.volume=1;markSleep();$("#pSleepInfo").textContent="Buenas noches 🌙";if(P.i<P.caps.length-1){P.i++;LS.set("apos:"+P.b.id,{i:P.i,t:0})}return}if(P.i<P.caps.length-1)capSig();else sigLibro()});
 async function sigLibro(){LS.set("apos:"+P.b.id,{i:0,t:0});P.libros=(P.libros||0)+1;
   if(P.libros>=3){P.libros=0;$("#pSleepInfo").textContent="Terminaste 3 libros. Buenas noches 🌙";return}

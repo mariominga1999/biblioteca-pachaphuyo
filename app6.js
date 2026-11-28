@@ -83,7 +83,7 @@
   // ---------- Se actualiza sola en todos los celulares ----------
   async function buscarVersion(aMano){try{const v=(await (await fetch("version.json?"+Date.now(),{cache:"no-store"})).json()).v;
     if(!window.__ver){window.__ver=v;if(aMano)toast("✅ Ya tienes la última versión");return}
-    if(v!==window.__ver){const ocupado=(!$("#reader").hidden)||($("#sum")&&!$("#sum").hidden)||(typeof AU!=="undefined"&&!AU.paused)||(($("#pAudio")||{}).paused===false)||(typeof BB!=="undefined"&&BB.au&&!BB.au.paused)||!!($("#bbLector")&&!$("#bbLector").hidden);
+    if(v!==window.__ver){const ocupado=document.hidden||(Date.now()-(window.__ultAudio||0)<30*60000)||(!$("#reader").hidden)||($("#sum")&&!$("#sum").hidden)||(typeof AU!=="undefined"&&!AU.paused)||(($("#pAudio")||{}).paused===false)||(typeof BB!=="undefined"&&BB.au&&!BB.au.paused)||!!($("#bbLector")&&!$("#bbLector").hidden);
       if(ocupado&&!aMano){if(!$("#nuevaVer")){document.body.insertAdjacentHTML("beforeend",`<button id="nuevaVer">✨ Hay mejoras nuevas · Toca para actualizar</button>`);$("#nuevaVer").onclick=()=>location.reload()}return}
       try{sessionStorage.setItem("recienAct","1")}catch(e){}location.reload()}
     else if(aMano)toast("✅ Ya tienes la última versión")}catch(e){if(aMano)toast("Sin internet: se actualizará cuando vuelva la señal")}}
@@ -97,3 +97,7 @@
   aplicarTema();pintarProgreso();
   const p0=window.pintarHoy;window.pintarHoy=function(){p0();pintarProgreso()};
 })();
+
+/* Nunca recargar sola si sonó algo en los últimos 30 min (la recarga cortaba el audio con la pantalla apagada) */
+document.addEventListener("play",()=>{window.__ultAudio=Date.now()},true);document.addEventListener("timeupdate",e=>{if(!e.target.paused)window.__ultAudio=Date.now()},true);
+setInterval(()=>{try{const s=[typeof BB!=="undefined"&&BB.au,typeof AU!=="undefined"&&AU,document.getElementById("pAudio")];if(s.some(a=>a&&!a.paused))window.__ultAudio=Date.now()}catch(e){}},20000);
