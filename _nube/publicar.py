@@ -92,3 +92,22 @@ json.dump(todas, open(f"{R}/biblia/audio.json", "w"), separators=(",", ":"))
 # publicar la app (sin las carpetas de trabajo)
 publicar_app()
 print(f"listo: {len(nuevas)} pistas nuevas, total {len(todas)} de {len(plan['orden'])}")
+# Guardar avance aquí mismo, uniendo con lo que otra vuelta haya subido mientras tanto (evita el "rejected: fetch first")
+def git(*a, **k): return subprocess.run(["git", *a], cwd=R, capture_output=True, text=True, **k)
+git("config", "user.name", "robot-biblia"); git("config", "user.email", "robot-biblia@users.noreply.github.com")
+for i in range(6):
+    git("fetch", "-q", "origin", "main")
+    try:
+        rem_h = json.loads(git("show", "origin/main:biblia/audio.json").stdout or "[]")
+        rem_m = json.loads(git("show", "origin/main:audio-map.json").stdout or "{}")
+    except Exception: rem_h, rem_m = [], {}
+    h2 = sorted(set(todas) | set(rem_h)); m2 = {**rem_m, **amap}
+    git("reset", "-q", "--mixed", "origin/main")
+    json.dump(m2, open(f"{R}/audio-map.json", "w"), ensure_ascii=False, separators=(",", ":"))
+    json.dump(h2, open(f"{R}/biblia/audio.json", "w"), separators=(",", ":"))
+    git("add", "audio-map.json", "biblia/audio.json", "audio")
+    if git("diff", "--cached", "--quiet").returncode == 0: print("avance ya guardado"); break
+    git("commit", "-q", "-m", "Biblia: nuevas pistas grabadas")
+    r = git("push", "-q", "origin", "HEAD:main")
+    if r.returncode == 0: print(f"avance guardado: {len(h2)} capítulos"); break
+    print("push rechazado, reintento", r.stderr[-200:], flush=True); time.sleep(10 * (i + 1))
