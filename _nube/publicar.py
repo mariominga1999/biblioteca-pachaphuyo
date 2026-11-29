@@ -61,9 +61,25 @@ def libros_nuevos():
         print(f"audiolibro {d['dir']}: {len(caps)} partes publicadas ({len(nl)} nuevas)", flush=True)
 libros_nuevos()
 
+LIBROS_SITIO = "biblioteca-pachaphuyo-libros.surge.sh"
+def publicar_libros_pd():
+    """Los libros completos de dominio público (EPUB) van en su propio sitio, y solo se suben cuando cambia la lista."""
+    src = f"{R}/libros_pd"
+    if not os.path.isdir(src): return
+    lista = "\n".join(sorted(f"{x} {os.path.getsize(os.path.join(src, x))}" for x in os.listdir(src) if x.endswith(".epub")))
+    try:
+        with urllib.request.urlopen(f"https://{LIBROS_SITIO}/lista.txt", timeout=60) as r: remota = r.read().decode()
+    except Exception: remota = ""
+    if remota.strip() == lista.strip(): print("libros completos: sin cambios"); return
+    d = f"{DIST}/libros"; shutil.rmtree(d, ignore_errors=True); shutil.copytree(src, d)
+    open(f"{d}/CORS", "w").write("*"); open(f"{d}/lista.txt", "w").write(lista)
+    surge(d, LIBROS_SITIO)
+
 def publicar_app():
+    try: publicar_libros_pd()
+    except SystemExit as e: print("no se pudieron subir los libros completos:", e)
     app = f"{DIST}/app"; shutil.rmtree(app, ignore_errors=True)
-    shutil.copytree(R, app, ignore=shutil.ignore_patterns(".git", ".github", "_nube", "README.md", ".DS_Store"))
+    shutil.copytree(R, app, ignore=shutil.ignore_patterns(".git", ".github", "_nube", "libros_pd", "README.md", ".DS_Store"))
     surge(app, APP)
 if not nuevas: print("nada nuevo hoy: solo publico la app"); publicar_app(); raise SystemExit(0)
 libro = lambda k: k.split("/")[0]
