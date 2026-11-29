@@ -76,15 +76,28 @@ async function abrirRes(id){
   history.pushState({sum:1},"");
 }
 function cerrarRes(){pararVoz();pararEp();$("#sum").hidden=true;document.body.style.overflow="";pintarHoy()}
+/* libro completo de un resumen: dentro de la app si es de dominio público; si no, dónde conseguirlo legal */
+const nTit=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\(.*?\)/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+function libroDe(d){const r=H.res.find(x=>x.id===d.id)||{};
+  if(r.libro){const l=CLASSICS.find(c=>c.id===r.libro);if(l)return l}
+  const t=nTit(d.titulo),au=nTit(d.autor).split(" ").filter(w=>w.length>3);
+  return CLASSICS.find(c=>{const ct=nTit(c.title);return (ct===t||(ct.length>6&&(t.startsWith(ct+" ")||ct.startsWith(t+" "))))&&au.some(w=>nTit(c.author).includes(w))})}
+function botonesLibro(d){const l=libroDe(d);
+  if(l)return `<div class="btns" style="margin-top:14px"><button class="btn" id="resLib">📖 Leer el libro completo</button></div>`;
+  const q=encodeURIComponent(d.titulo+" "+(d.autor||""));
+  return `<div style="margin-top:14px"><div class="num" style="margin-bottom:6px">📚 Libro original completo (tiene derechos de autor)</div><div class="btns" style="margin-top:6px">
+  <a class="btn ghost" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=bks&q=${q}">Vista previa en Google Libros</a>
+  <a class="btn ghost" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.buscalibre.pe/libros/search?q=${q}">Comprarlo en Buscalibre Perú</a>
+  <a class="btn ghost" style="text-decoration:none" target="_blank" rel="noopener" href="https://archive.org/search?query=${q}&sin=TXT">Préstamo gratis en Internet Archive</a></div></div>`}
 function pintarSlide(){
   const d=H.s,sl=H.sl[H.i],b=$("#sumBody");LS.set("rp:"+d.id,H.i);
   $("#sumProg").innerHTML=H.sl.map((_,k)=>`<i class="${k<=H.i?"on":""}"></i>`).join("");
   const para=t=>String(t||"").split(/\n\s*\n/).filter(x=>x.trim()).map(p=>`<p>${p.split("\n").map(l=>esc(l).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\*([^*]+)\*/g,"<i>$1</i>").replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,(m,a,u)=>`<a href="${u.replace(/"/g,"%22")}" target="_blank" rel="noopener">${a}</a>`)).join("<br>")}</p>`).join("");
   if(sl.tipo==="portada"){b.innerHTML=`<div class="portada"></div>`;const p=b.firstChild;p.appendChild(coverEl({title:d.titulo,author:d.autor,c:(H.res.find(r=>r.id===d.id)||{}).c,type:"res"}));
-    p.insertAdjacentHTML("beforeend",`<h2>${esc(d.titulo)}</h2><div class="num">${esc(d.autor)}</div><div><span class="chip">⏱ ${d.minutos} min</span><span class="chip">💡 ${d.ideas.length} ideas clave</span><span class="chip">🧠 ${d.tarjetas.length} tarjetas</span></div><p style="margin-top:8px">${esc(d.gancho)}</p><p style="color:var(--muted);font-size:16px">${esc(d.para_quien||"")}</p>`)}
+    p.insertAdjacentHTML("beforeend",`<h2>${esc(d.titulo)}</h2><div class="num">${esc(d.autor)}</div><div><span class="chip">⏱ ${d.minutos} min</span><span class="chip">💡 ${d.ideas.length} ideas clave</span><span class="chip">🧠 ${d.tarjetas.length} tarjetas</span></div><p style="margin-top:8px">${esc(d.gancho)}</p><p style="color:var(--muted);font-size:16px">${esc(d.para_quien||"")}</p>${botonesLibro(d)}`);const bl=$("#resLib");if(bl)bl.onclick=()=>{const l=libroDe(d);cerrarRes();openBook({...l,type:"epub"})}}
   else if(sl.tipo==="idea"){const x=d.ideas[sl.i];b.innerHTML=`<div class="num">Idea clave ${sl.i+1} de ${d.ideas.length}</div><h2>${esc(x.t)}</h2>${para(x.txt)}`}
   else if(sl.tipo==="accion"){b.innerHTML=`<div class="num">Para aplicar</div><h2>Tu plan de esta semana</h2><ul>${(d.accion||[]).map(a=>`<li>${esc(a)}</li>`).join("")}</ul>`}
-  else{const libro=CLASSICS.find(c=>c.id===(H.res.find(r=>r.id===d.id)||{}).libro);
+  else{const libro=libroDe(d);
     b.innerHTML=`<div class="fin"><div class="big">🏆</div><h2>¡Resumen terminado!</h2><p>Sus ${d.tarjetas.length} tarjetas ya están en tu repaso para que no se te olvide.</p><div class="btns"><button class="btn" id="finRep">🧠 Repasar tarjetas ahora</button>${libro?'<button class="btn ghost" id="finLib">📖 Leer el libro completo</button>':""}<button class="btn ghost" id="finVolver">Volver al inicio</button></div></div>`;
     terminarRes(d);$("#finRep").onclick=()=>{cerrarRes();abrirTarjetas()};$("#finVolver").onclick=()=>history.back();
     if(libro)$("#finLib").onclick=()=>{cerrarRes();openBook({...libro,type:"epub"})}}

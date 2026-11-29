@@ -1,4 +1,4 @@
-const C="biblio-v33";
+const C="biblio-v34";
 const FILES=["./","index.html","hoy.css","hoy.js","app2.css","app2.js","app3.css","app3.js","app4.css","app4.js","app5.js","app6.js","app6.css","biblia.js","biblia.css","movil.js","movil.css","inicio7.js","inicio7.css","moderno.css","animado.css","animado.js","lectura.css","lectura.js","biblia2.css","biblia2.js","audiolibros.css","audiolibros.js","privado.css","privado.js","pd.js","biblia/index.json","nube.js","manifest.webmanifest","icon-192.png","icon-512.png","icon-mask-512.png","lib/jszip.min.js","lib/pdf.min.js","lib/pdf.worker.min.js","libros/arte-hacer-dinero.epub","libros/como-piensa-el-hombre.epub","libros/tonicos-voluntad.epub"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
