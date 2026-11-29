@@ -1,7 +1,7 @@
 /* Sección privada arriba en Inicio (27/11): accesos directos por tema a los resúmenes privados */
 "use strict";
 (function(){
-  const TEMAS=[["Familia","👨‍👩‍👦"],["Negociación","🤝"],["Alan García","🇵🇪"],["Prepararse para el futuro","🚀"],["Dinero y negocios","💰"],["Liderazgo","🧭"]];
+  const TEMAS=[["Alan García","🇵🇪"],["Historia del Perú","🏛️"],["Entender el Perú","🗺️"],["Invertir en el Perú","📈"],["Poesía y canciones","🎶"],["Documentales","🎬"],["Familia","👨‍👩‍👦"],["Negociación","🤝"],["Prepararse para el futuro","🚀"],["Dinero y negocios","💰"],["Liderazgo","🧭"]];
   const esc2=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   function cuenta(cat){try{return H.res.filter(r=>r.priv&&r.cat===cat).length}catch(e){return 0}}
   function html(){const abierto=typeof H!=="undefined"&&H.key;const n=abierto?H.res.filter(r=>r.priv).length:0;

@@ -59,7 +59,7 @@ function slides(d){
   const s=[{tipo:"portada"}];d.ideas.forEach((x,i)=>s.push({tipo:"idea",i}));s.push({tipo:"accion"});s.push({tipo:"fin"});return s}
 function textoSlide(d,sl){
   if(sl.tipo==="portada")return `${d.titulo}, de ${d.autor}. ${d.gancho} ${d.para_quien||""}`;
-  if(sl.tipo==="idea"){const x=d.ideas[sl.i];return `Idea ${sl.i+1}. ${x.t}. ${x.txt}`}
+  if(sl.tipo==="idea"){const x=d.ideas[sl.i];return `Idea ${sl.i+1}. ${x.t}. ${String(x.txt).replace(/\[([^\]]+)\]\([^)]*\)/g,"$1").replace(/\*+/g,"")}`}
   if(sl.tipo==="accion")return "Para aplicar esta semana. "+(d.accion||[]).join(". ");
   return "Terminaste el resumen. ¡Bien hecho!"}
 async function abrirRes(id){
@@ -72,7 +72,7 @@ function cerrarRes(){pararVoz();pararEp();$("#sum").hidden=true;document.body.st
 function pintarSlide(){
   const d=H.s,sl=H.sl[H.i],b=$("#sumBody");LS.set("rp:"+d.id,H.i);
   $("#sumProg").innerHTML=H.sl.map((_,k)=>`<i class="${k<=H.i?"on":""}"></i>`).join("");
-  const para=t=>t.split(/\n\s*\n|\n/).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join("");
+  const para=t=>String(t||"").split(/\n\s*\n/).filter(x=>x.trim()).map(p=>`<p>${p.split("\n").map(l=>esc(l).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\*([^*]+)\*/g,"<i>$1</i>").replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,(m,a,u)=>`<a href="${u.replace(/"/g,"%22")}" target="_blank" rel="noopener">${a}</a>`)).join("<br>")}</p>`).join("");
   if(sl.tipo==="portada"){b.innerHTML=`<div class="portada"></div>`;const p=b.firstChild;p.appendChild(coverEl({title:d.titulo,author:d.autor,c:(H.res.find(r=>r.id===d.id)||{}).c,type:"res"}));
     p.insertAdjacentHTML("beforeend",`<h2>${esc(d.titulo)}</h2><div class="num">${esc(d.autor)}</div><div><span class="chip">⏱ ${d.minutos} min</span><span class="chip">💡 ${d.ideas.length} ideas clave</span><span class="chip">🧠 ${d.tarjetas.length} tarjetas</span></div><p style="margin-top:8px">${esc(d.gancho)}</p><p style="color:var(--muted);font-size:16px">${esc(d.para_quien||"")}</p>`)}
   else if(sl.tipo==="idea"){const x=d.ideas[sl.i];b.innerHTML=`<div class="num">Idea clave ${sl.i+1} de ${d.ideas.length}</div><h2>${esc(x.t)}</h2>${para(x.txt)}`}
