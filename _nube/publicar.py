@@ -16,11 +16,17 @@ def surge(carpeta, dominio):
 
 def bajar(url, dest):
     os.makedirs(os.path.dirname(dest), exist_ok=True)
+    n404 = 0
     for i in range(10):  # Surge a veces da 504 por varios minutos: esperar hasta ~14 min antes de rendirse
         try:
             with urllib.request.urlopen(url, timeout=120) as r, open(dest, "wb") as f: shutil.copyfileobj(r, f)
-            return
-        except Exception as e: print("  reintento bajar", url, e, flush=True); time.sleep(15 * (i + 1))
+            return True
+        except Exception as e:
+            print("  reintento bajar", url, e, flush=True)
+            if "404" in str(e):
+                n404 += 1
+                if n404 >= 3: print("  no existe: se vuelve a grabar", url, flush=True); return False
+            time.sleep(15 * (i + 1))
     raise SystemExit(f"no se pudo bajar {url}")
 
 plan = json.load(open(f"{R}/_nube/plan.json")); S = plan["sitios"]
@@ -63,6 +69,7 @@ if not nuevas: print("nada nuevo hoy: solo publico la app"); publicar_app(); rai
 libro = lambda k: k.split("/")[0]
 tocados = sorted({S[libro(k)] for k in nuevas})
 todas = sorted(set(hechas) | set(nuevas))
+perdidas = set()
 for n in tocados:
     d = f"{DIST}/b{n}"; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
     open(f"{d}/CORS", "w").write("*")
@@ -72,13 +79,14 @@ for n in tocados:
         if k in nuevas: os.makedirs(os.path.dirname(dest), exist_ok=True); shutil.copy(f"{NUEVOS}/{k}.mp3", dest)
         else:
             host = amap.get(f"biblia/audio/{libro(k)}", f"https://{APP}")
-            bajar(f"{host}/biblia/audio/{k}.mp3", dest)
+            if not bajar(f"{host}/biblia/audio/{k}.mp3", dest): perdidas.add(k)
     tam = sum(os.path.getsize(p) for p in glob.glob(f"{d}/**/*", recursive=True) if os.path.isfile(p))
     print(f"sitio {n}: {tam/1e6:.0f} MB", flush=True)
     if tam > 440e6: raise SystemExit(f"sitio {n} pasa de 440 MB: revisar plan")
     surge(d, sitio_url(n).replace("https://", ""))
     for k in todas:
-        if S[libro(k)] == n: amap[f"biblia/audio/{libro(k)}"] = sitio_url(n)
+        if S[libro(k)] == n and k not in perdidas: amap[f"biblia/audio/{libro(k)}"] = sitio_url(n)
+todas = [k for k in todas if k not in perdidas]
 json.dump(amap, open(f"{R}/audio-map.json", "w"), ensure_ascii=False, separators=(",", ":"))
 json.dump(todas, open(f"{R}/biblia/audio.json", "w"), separators=(",", ":"))
 # publicar la app (sin las carpetas de trabajo)
