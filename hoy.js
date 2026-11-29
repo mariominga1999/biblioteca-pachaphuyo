@@ -89,6 +89,11 @@ function botonesLibro(d){const l=libroDe(d);
   <a class="btn ghost" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=bks&q=${q}">Vista previa en Google Libros</a>
   <a class="btn ghost" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.buscalibre.pe/libros/search?q=${q}">Comprarlo en Buscalibre Perú</a>
   <a class="btn ghost" style="text-decoration:none" target="_blank" rel="noopener" href="https://archive.org/search?query=${q}&sin=TXT">Préstamo gratis en Internet Archive</a></div></div>`}
+function abrirLibroCompleto(d){if(!d)return;const l=libroDe(d);
+  if(l){cerrarRes();openBook({...l,type:"epub"});return}
+  let h=document.getElementById("libHoja");if(h)h.remove();
+  document.body.insertAdjacentHTML("beforeend",`<div id="libHoja" style="position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center"><div style="background:var(--bg);color:var(--fg);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px 18px 26px;box-sizing:border-box"><h3 style="margin:0 0 6px">📖 ${esc(d.titulo)}</h3><p style="margin:0 0 4px;color:var(--muted);font-size:14px">Este libro tiene derechos de autor, por eso no puede ir completo dentro de la app. Aquí lo consigues legal:</p>${botonesLibro(d).replace('<div class="num" style="margin-bottom:6px">📚 Libro original completo (tiene derechos de autor)</div>','')}<button class="btn ghost" id="libHojaX" style="width:100%;justify-content:center;margin-top:10px">Cerrar</button></div></div>`);
+  h=document.getElementById("libHoja");h.onclick=e=>{if(e.target===h||e.target.id==="libHojaX")h.remove()}}
 function pintarSlide(){
   const d=H.s,sl=H.sl[H.i],b=$("#sumBody");LS.set("rp:"+d.id,H.i);
   $("#sumProg").innerHTML=H.sl.map((_,k)=>`<i class="${k<=H.i?"on":""}"></i>`).join("");

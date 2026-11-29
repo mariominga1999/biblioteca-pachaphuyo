@@ -17,6 +17,7 @@
       if(osc&&S.theme!=="noche"&&S.theme!=="gris"){LS.set("temaDia",S.theme);S.theme="noche";applySettings()}
       else if(!osc&&(S.theme==="noche"||S.theme==="gris")){S.theme=LS.get("temaDia","claro");applySettings()}}}
   function aplicarTodo(){aplicarTema();pintarProgreso()}
+  window.cambiarTema=t=>setAJ({tema:t});window.temaActual=()=>AJ().tema;
   setInterval(aplicarTema,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)aplicarTema()});
   matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",aplicarTema);
 

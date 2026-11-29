@@ -29,7 +29,10 @@
   const NOMBRES={serif:"Literata",lora:"Lora",merri:"Merriweather",crimson:"Crimson",sans:"Manrope",atk:"Fácil lectura"};
   function aplicarRes(){const b=document.getElementById("sumBody");if(!b)return;b.style.setProperty("--rs",SR.fs+"px");b.style.setProperty("--rf",FUENTES[SR.font]||FUENTES.serif);LS.set("resLetra",SR)}
   const sh=document.querySelector("#sum header");
-  if(sh){sh.insertAdjacentHTML("beforeend",`<button class="ib rsz" id="resMenos" aria-label="Letra más chica">A−</button><button class="ib rsz" id="resMas" aria-label="Letra más grande">A+</button><button class="ib rsz" id="resFuente" aria-label="Cambiar tipo de letra">Aa</button>`);
+  if(sh){sh.insertAdjacentHTML("beforeend",`<button class="ib rsz" id="resMenos" aria-label="Letra más chica">A−</button><button class="ib rsz" id="resMas" aria-label="Letra más grande">A+</button><button class="ib rsz" id="resFuente" aria-label="Cambiar tipo de letra">Aa</button><button class="ib rsz" id="resTema" aria-label="Cambiar aspecto claro u oscuro">🌗</button>`);
+    document.getElementById("sumProg").insertAdjacentHTML("afterend",`<div style="display:flex;justify-content:center;padding:6px 12px 0"><button id="resLibro" style="border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:7px 16px;font:700 13px var(--ui,inherit);cursor:pointer">📖 Leer el libro completo</button></div>`);
+    document.getElementById("resLibro").onclick=()=>{if(typeof abrirLibroCompleto==="function"&&typeof H!=="undefined")abrirLibroCompleto(H.s)};
+    document.getElementById("resTema").onclick=()=>{if(!window.cambiarTema)return;const ord=["hora","claro","oscuro","sistema"],nom={hora:"🌗 Automático (día/noche)",claro:"☀️ Siempre claro",oscuro:"🌙 Siempre oscuro",sistema:"📱 Como el celular"};const t=ord[(ord.indexOf(window.temaActual())+1)%ord.length];window.cambiarTema(t);toast("Aspecto: "+nom[t],1400)};
     document.getElementById("resMenos").onclick=()=>{SR.fs=Math.max(14,SR.fs-1);aplicarRes();toast("Letra "+SR.fs,900)};
     document.getElementById("resMas").onclick=()=>{SR.fs=Math.min(30,SR.fs+1);aplicarRes();toast("Letra "+SR.fs,900)};
     document.getElementById("resFuente").onclick=()=>{const k=Object.keys(FUENTES);SR.font=k[(k.indexOf(SR.font)+1)%k.length];aplicarRes();toast("Tipo de letra: "+NOMBRES[SR.font],1200)}}
