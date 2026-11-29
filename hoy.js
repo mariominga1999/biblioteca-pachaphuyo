@@ -42,13 +42,20 @@ function pintarHoy(){
   // filtros
   const cats=["Todos",...(H.res.some(r=>r.priv)?["🔒 Privados"]:[]),...new Set(H.res.map(r=>r.cat))];
   $("#filtros").innerHTML=cats.map(c=>`<button class="${c===H.cat?"on":""}">${esc(c)}</button>`).join("");
-  [...$("#filtros").children].forEach((b,i)=>b.onclick=()=>{H.cat=cats[i];pintarHoy()});
+  [...$("#filtros").children].forEach((b,i)=>b.onclick=()=>{H.cat=cats[i];H.lim=48;pintarHoy()});
   const ok=LS.get("resOk",{});const c=$("#resList");c.innerHTML="";
-  for(const r of H.res.filter(r=>H.cat==="Todos"||r.cat===H.cat||(H.cat==="🔒 Privados"&&r.priv))){
+  if(!$("#resBusca")){c.insertAdjacentHTML("beforebegin",'<input id="resBusca" type="search" placeholder="🔎 Buscar libro o autor…" style="width:100%;box-sizing:border-box;margin:6px 0 10px;padding:11px 14px;border-radius:12px;border:1px solid var(--line,#ccc);font:16px var(--ui,inherit);background:var(--card,#fff);color:inherit">');
+    $("#resBusca").oninput=()=>{H.lim=48;clearTimeout(H.tb);H.tb=setTimeout(pintarHoy,250)}}
+  const nq=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");const q=nq($("#resBusca")&&$("#resBusca").value).trim();
+  const lista=H.res.filter(r=>H.cat==="Todos"||r.cat===H.cat||(H.cat==="🔒 Privados"&&r.priv)).filter(r=>!q||nq(r.titulo+" "+r.autor+" "+r.cat).includes(q));
+  H.lim=H.lim||48;
+  for(const r of lista.slice(0,H.lim)){
     const el=document.createElement("button");el.className="rc";
     el.appendChild(coverEl({title:r.titulo,author:r.autor,c:r.c,type:"res"}));
         el.insertAdjacentHTML("beforeend",`${ok[r.id]?'<span class="min ok">✓ Leído</span>':`<span class="min">⏱ ${r.minutos} min</span>`}${vozTag(r)}<span class="bt">${esc(r.titulo)}</span><span class="ba">${esc(r.autor)}</span>`);
     el.onclick=()=>abrirRes(r.id);c.appendChild(el)}
+  if(lista.length>H.lim){const mb=document.createElement("button");mb.className="rc-mas";mb.style.cssText="grid-column:1/-1;padding:14px;border-radius:12px;border:1px dashed var(--line,#bbb);background:none;color:inherit;font:600 15px var(--ui,inherit)";mb.textContent=`Ver más (${lista.length-H.lim} libros más)`;mb.onclick=()=>{H.lim+=48;pintarHoy()};c.appendChild(mb)}
+  if(!lista.length)c.insertAdjacentHTML("beforeend",'<p style="grid-column:1/-1;opacity:.7">No encontré libros con esa búsqueda.</p>');
   const pend=pendientes().length;
   $("#privBtn").innerHTML=H.key?`<span class="ic">🔓</span><div><b>Mi sección privada</b><span>${H.res.filter(r=>r.priv).length} resúmenes solo para ti</span></div><span style="font-size:20px">›</span>`:`<span class="ic">🔒</span><div><b>Mi sección privada</b><span>Toca y pon tu clave</span></div><span style="font-size:20px">›</span>`;
   $("#repBtn").innerHTML=`<span class="ic">🧠</span><div><b>Tarjetas de repaso</b><span>${pend?pend+" por repasar hoy":Object.keys(LS.get("cards",{})).length?"Al día. Vuelve mañana":"Termina un resumen y aquí aparecen sus tarjetas"}</span></div><span style="font-size:20px">›</span>`;
