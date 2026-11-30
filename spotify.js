@@ -43,7 +43,7 @@
   function abrirSp(){if(!H.s)return;SP.hidden=false;abiertoSp=true;history.pushState({sp:1},"");pintarSp(true)}
   function cerrarSp(){SP.hidden=true;abiertoSp=false}
   window.abrirSp=abrirSp;
-  window.spAtras=()=>{if(!q("#spHoja").hidden){q("#spHoja").hidden=true;return true}if(abiertoSp){cerrarSp();return true}return false};
+  window.spAtras=()=>{if(!q("#spHoja").hidden){q("#spHoja").hidden=true;window.__spCerro=Date.now();return true}if(abiertoSp){cerrarSp();window.__spCerro=Date.now();return true}return false};
   q("#spX").onclick=()=>history.back();
   q("#spTexto").onclick=()=>history.back();
   q("#spLibro").onclick=()=>{const d=H.s;cerrarSp();history.replaceState({sum:1},"");abrirLibroCompleto(d)};
@@ -97,7 +97,7 @@
     q("#spHB").querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{const v=b.dataset.v;history.back();ponerSueno(v==="cap"?"cap":+v)})}
   document.addEventListener("click",e=>{if(e.target.closest(".sp-sueno"))menuSueno()});
   // "al terminar": resumen → ya se detiene solo al final; Biblia → no pasa al capítulo siguiente
-  if(typeof bbContinuar==="function"){const o=bbContinuar;bbContinuar=function(){if(SL.cap){SL.cap=false;etiquetaSueno();toast("🌙 Buenas noches",2500);return}return o.apply(this,arguments)}}
+  if(typeof bbContinuar==="function"){const o=bbContinuar;bbContinuar=function(){if(SL.cap){SL.cap=false;etiquetaSueno();pararTodo();toast("🌙 Buenas noches",2500);return}return o.apply(this,arguments)}}
   AU.addEventListener("ended",()=>{if(SL.cap&&!H.playing){SL.cap=false;etiquetaSueno()}});
   // botón 🌙 en el lector de la Biblia
   new MutationObserver(()=>{const v=q("#lcVel");if(v&&!q("#lcSueno")){v.insertAdjacentHTML("afterend",'<button class="vel sp-sueno" id="lcSueno">🌙</button>');etiquetaSueno()}}).observe(document.body,{childList:true,subtree:true});

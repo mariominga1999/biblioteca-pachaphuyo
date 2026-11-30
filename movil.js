@@ -13,6 +13,7 @@
   new MutationObserver(revisar).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["hidden"]});
   addEventListener("popstate",()=>{
     if(ignorar){ignorar=false;return}
+    if(window.__spCerro&&Date.now()-window.__spCerro<600)return;
     if(!empujado)return;empujado=false;
     if(vis("bbHoja"))document.getElementById("bbHoja").hidden=true;
     else if(vis("bbLector")){const x=document.getElementById("lcX");x?x.click():document.getElementById("bbLector").hidden=true}
