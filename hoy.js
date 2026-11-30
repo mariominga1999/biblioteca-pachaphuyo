@@ -107,7 +107,7 @@ function pintarSlide(){
     terminarRes(d);$("#finRep").onclick=()=>{cerrarRes();abrirTarjetas()};$("#finVolver").onclick=()=>history.back();
     if(libro)$("#finLib").onclick=()=>{cerrarRes();openBook({...libro,type:"epub"})}}
   b.scrollTop=0;$("#sumPrev").disabled=H.i===0;$("#sumNext").textContent=H.i>=H.sl.length-1?"Listo":"Siguiente";
-  if(H.playing&&!H.ep)hablar();
+  if(H.playing&&!H.ep&&!H.cont)hablar();
 }
 function terminarRes(d){const ok=LS.get("resOk",{});ok[d.id]=hoyStr();LS.set("resOk",ok);
   const cs=LS.get("cards",{});d.tarjetas.forEach((t,k)=>{const key=d.id+"#"+k;if(!cs[key])cs[key]={b:0,due:hoyStr()}});LS.set("cards",cs);marcarHoy()}
@@ -125,9 +125,9 @@ function medios(){if(!("mediaSession" in navigator)||!H.s)return;const d=H.s;
   navigator.mediaSession.metadata=new MediaMetadata({title:H.ep?d.titulo+" · episodio":d.titulo,artist:d.autor||"Mario 360 Libros",album:"Mario 360 Libros",artwork:[{src:"icon-512.png",sizes:"512x512",type:"image/png"}]});
   const h={play:()=>{H.playing=true;iconoPlay();AU.play()},pause:()=>{H.playing=false;iconoPlay();AU.pause()},
     seekbackward:()=>{AU.currentTime=Math.max(0,AU.currentTime-15)},seekforward:()=>{AU.currentTime=AU.currentTime+15},
-    nexttrack:H.ep?null:()=>{if(H.i<H.sl.length-1){H.i++;pintarSlide()}},previoustrack:H.ep?null:()=>{if(H.i>0){H.i--;pintarSlide()}}};
+    nexttrack:H.ep?null:()=>{if(H.i<H.sl.length-1)irSlide(H.i+1)},previoustrack:H.ep?null:()=>{if(H.i>0)irSlide(H.i-1)}};
   for(const k in h){try{navigator.mediaSession.setActionHandler(k,h[k])}catch(e){}}}
-function pararAudio(){try{speechSynthesis.cancel()}catch(e){}if(!H.ep){AU.onended=null;AU.pause()}}
+function pararAudio(){try{speechSynthesis.cancel()}catch(e){}H.cont=null;if(!H.ep){AU.onended=null;AU.ontimeupdate=null;AU.pause()}}
 // Episodio completo (podcast de 2 voces): sigue sonando aunque cambies de pantalla o apagues el celular, y recuerda el minuto
 function episodio(d){const k="ep:"+d.id;
   if(H.ep&&H.epId===d.id){AU.playbackRate=H.rate;AU.play().catch(()=>pararVoz());return}
@@ -137,14 +137,35 @@ function episodio(d){const k="ep:"+d.id;
   if(d.episodio.endsWith(".bin"))fetch(AUD(d.episodio)).then(r=>r.arrayBuffer()).then(descifrar).then(b=>ir(URL.createObjectURL(new Blob([b],{type:"audio/mpeg"})))).catch(()=>{pararEp();pararVoz()});
   else ir(AUD("resumenes/"+d.episodio))}
 function pararEp(){if(H.ep){AU.pause();AU.ontimeupdate=null;AU.onended=null}H.ep=false;H.epId=null}
-function pararVoz(){H.playing=false;try{speechSynthesis.cancel()}catch(e){}AU.pause();iconoPlay()}
+function pararVoz(){H.playing=false;H.cont=null;try{speechSynthesis.cancel()}catch(e){}AU.pause();iconoPlay()}
 function iconoPlay(){$("#sumPlay").innerHTML=H.playing?'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
   if("mediaSession" in navigator)try{navigator.mediaSession.playbackState=H.playing?"playing":"paused"}catch(e){}}
 function sig(){if(!H.playing)return;if(H.i<H.sl.length-1){H.i++;pintarSlide()}else pararVoz()}
 function hablar(){
   const d=H.s,n=H.i;
   if(!(d.audios&&d.audios[n])){if(d.episodio){episodio(d);return}pararVoz();toast(vozMsg(d),5200);return}
-  urlParte(d,n).then(u=>{if(!H.playing||H.i!==n||H.s!==d)return;tocar(u,0,sig);urlParte(d,n+1).catch(()=>{})}).catch(()=>pararVoz());
+  continuo(d,n).catch(()=>{if(!H.playing||H.i!==n||H.s!==d)return;
+    urlParte(d,n).then(u=>{if(!H.playing||H.i!==n||H.s!==d)return;tocar(u,0,sig);urlParte(d,n+1).catch(()=>{})}).catch(()=>pararVoz())});
+}
+/* Un solo audio continuo con todas las partes seguidas: en Android no se corta al apagar la pantalla
+   (antes cada parte era un audio distinto y el celular congelaba la app en el silencio entre partes). */
+const durDe=u=>new Promise(ok=>{const a=new Audio();a.preload="metadata";a.onloadedmetadata=()=>ok(isFinite(a.duration)?a.duration:0);a.onerror=()=>ok(0);a.src=u});
+async function continuo(d,n){
+  const ids=[];for(let k=n;k<H.sl.length&&d.audios&&d.audios[k];k++)ids.push(k);
+  if(ids.length<2)throw 0;
+  const tok={};H.cont=tok;
+  const urls=await Promise.all(ids.map(k=>urlParte(d,k)));
+  const bufs=await Promise.all(urls.map(u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})));
+  if(H.cont!==tok||!H.playing||H.s!==d||H.i!==n)return;
+  const durs=await Promise.all(bufs.map(b=>durDe(URL.createObjectURL(new Blob([b],{type:"audio/mpeg"})))));
+  if(H.cont!==tok||!H.playing||H.s!==d||H.i!==n)return;
+  if(durs.some(x=>!x))throw 0;
+  const ini=[];let acc=0;for(const x of durs){ini.push(acc);acc+=x}
+  if(H.contUrl)URL.revokeObjectURL(H.contUrl);H.contUrl=URL.createObjectURL(new Blob(bufs,{type:"audio/mpeg"}));
+  const ultimo=ids[ids.length-1];
+  tocar(H.contUrl,0,()=>{if(H.cont!==tok)return;H.cont=null;if(ultimo<H.sl.length-1&&H.playing){H.i=ultimo+1;pintarSlide()}else pararVoz()});
+  AU.ontimeupdate=()=>{if(H.cont!==tok)return;const t=AU.currentTime;let j=0;while(j+1<ini.length&&t>=ini[j+1]-0.05)j++;
+    const k=ids[j];if(k!==H.i&&H.s===d){H.i=k;pintarSlide()}};
 }
 function vozDe(id){const r=(H.res||[]).find(x=>x.id===id);return (r&&r.voz)||{}}
 function vozTag(r){const v=r.voz||{};if(v.ep&&!(v.n&&v.a>=v.n))return '<span class="vz on">🎧 Episodio</span>';if(v.n&&v.a>=v.n)return '<span class="vz on">🎧 Con voz</span>';
@@ -176,7 +197,7 @@ function responder(sabe){const key=H.cola.shift();const cs=LS.get("cards",{});co
 (function(){
   $("#sumClose").onclick=()=>history.back();$("#tarjClose").onclick=()=>history.back();
   $("#sumPrev").onclick=()=>irSlide(H.i-1);$("#sumNext").onclick=()=>irSlide(H.i+1);
-  $("#sumPlay").onclick=()=>{H.playing=!H.playing;iconoPlay();if(H.ep&&H.epId===H.s.id){H.playing?(AU.playbackRate=H.rate,AU.play()):AU.pause();return}H.playing?hablar():AU.pause()};
+  $("#sumPlay").onclick=()=>{H.playing=!H.playing;iconoPlay();if(H.ep&&H.epId===H.s.id){H.playing?(AU.playbackRate=H.rate,AU.play()):AU.pause();return}if(H.cont&&!H.playing){AU.pause();return}if(H.cont&&H.playing){AU.playbackRate=H.rate;AU.play().catch(()=>pararVoz());return}H.playing?hablar():AU.pause()};
   $("#sumVel").onclick=()=>{const v=[1,1.25,1.5,0.85];H.rate=v[(v.indexOf(H.rate)+1)%v.length];$("#sumVel").textContent=H.rate+"×";AU.playbackRate=H.rate};
   $("#repBtn").onclick=abrirTarjetas;
   $("#privBtn").onclick=async()=>{if(LS.get("privCode",null)&&H.key){H.cat="🔒 Privados";pintarHoy();$("#filtros").scrollIntoView({behavior:"smooth"});return}

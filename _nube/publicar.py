@@ -78,6 +78,12 @@ def publicar_libros_pd():
 def publicar_app():
     try: publicar_libros_pd()
     except SystemExit as e: print("no se pudieron subir los libros completos:", e)
+    try:  # si Claude subió cambios a la app mientras esta vuelta grababa, se publica la versión más nueva (no la vieja)
+        subprocess.run(["git", "fetch", "-q", "origin", "main"], cwd=R, timeout=180)
+        cam = subprocess.run(["git", "diff", "--name-only", "--diff-filter=AMR", "HEAD", "origin/main"], cwd=R, capture_output=True, text=True).stdout.split()
+        cod = [f for f in cam if f not in ("audio-map.json", "biblia/audio.json") and not f.startswith(("audio/", "biblia/audio/"))]
+        if cod: subprocess.run(["git", "checkout", "origin/main", "--", *cod], cwd=R); print("app al día con lo último:", len(cod), "archivos", flush=True)
+    except Exception as e: print("no pude traer la última versión de la app:", e, flush=True)
     app = f"{DIST}/app"; shutil.rmtree(app, ignore_errors=True)
     shutil.copytree(R, app, ignore=shutil.ignore_patterns(".git", ".github", "_nube", "libros_pd", "README.md", ".DS_Store"))
     surge(app, APP)
