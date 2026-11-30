@@ -40,14 +40,14 @@ function pintarHoy(){
     $("#ideaBox").hidden=false;$("#ideaTxt").textContent=H.idea.f;$("#ideaDe").textContent=H.idea.r.titulo+" — "+H.idea.r.autor}
   else $("#ideaBox").hidden=true;
   // filtros
-  const cats=["Todos",...(H.res.some(r=>r.priv)?["🔒 Privados"]:[]),...new Set(H.res.map(r=>r.cat))];
+  const cats=["Todos",...(LS.get("resFav",[]).length?["❤️ Favoritos"]:[]),...(H.res.some(r=>r.priv)?["🔒 Privados"]:[]),...new Set(H.res.map(r=>r.cat))];
   $("#filtros").innerHTML=cats.map(c=>`<button class="${c===H.cat?"on":""}">${esc(c)}</button>`).join("");
   [...$("#filtros").children].forEach((b,i)=>b.onclick=()=>{H.cat=cats[i];H.lim=48;pintarHoy()});
   const ok=LS.get("resOk",{});const c=$("#resList");c.innerHTML="";
   if(!$("#resBusca")){c.insertAdjacentHTML("beforebegin",'<input id="resBusca" type="search" placeholder="🔎 Buscar libro o autor…" style="width:100%;box-sizing:border-box;margin:6px 0 10px;padding:11px 14px;border-radius:12px;border:1px solid var(--line,#ccc);font:16px var(--ui,inherit);background:var(--card,#fff);color:inherit">');
     $("#resBusca").oninput=()=>{H.lim=48;clearTimeout(H.tb);H.tb=setTimeout(pintarHoy,250)}}
   const nq=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");const q=nq($("#resBusca")&&$("#resBusca").value).trim();
-  const lista=H.res.filter(r=>H.cat==="Todos"||r.cat===H.cat||(H.cat==="🔒 Privados"&&r.priv)).filter(r=>!q||nq(r.titulo+" "+r.autor+" "+r.cat).includes(q));
+  const lista=H.res.filter(r=>H.cat==="Todos"||r.cat===H.cat||(H.cat==="🔒 Privados"&&r.priv)||(H.cat==="❤️ Favoritos"&&LS.get("resFav",[]).includes(r.id))).filter(r=>!q||nq(r.titulo+" "+r.autor+" "+r.cat).includes(q));
   H.lim=H.lim||48;
   for(const r of lista.slice(0,H.lim)){
     const el=document.createElement("button");el.className="rc";
@@ -70,12 +70,15 @@ function textoSlide(d,sl){
   if(sl.tipo==="accion")return "Para aplicar esta semana. "+(d.accion||[]).join(". ");
   return "Terminaste el resumen. ¡Bien hecho!"}
 async function abrirRes(id){
+  if(H.s&&H.s.id===id&&sonandoRes()){$("#sum").hidden=false;document.body.style.overflow="hidden";pintarSlide();history.pushState({sum:1},"");window.spMini&&spMini();return}
+  if(H.s&&H.s.id!==id){pararVoz();pararEp()}
   let d;try{d=await detalle(id)}catch(e){toast("No se pudo abrir. Revisa tu internet.");return}
   H.s=d;H.sl=slides(d);H.i=Math.min(LS.get("rp:"+id,0),H.sl.length-1);
   $("#sumT").textContent=d.titulo;$("#sum").hidden=false;document.body.style.overflow="hidden";pintarSlide();
   history.pushState({sum:1},"");
 }
-function cerrarRes(){pararVoz();pararEp();$("#sum").hidden=true;document.body.style.overflow="";pintarHoy()}
+function sonandoRes(){return !!(H.s&&H.playing&&(H.cont||H.ep||!AU.paused))}
+function cerrarRes(){if(!sonandoRes()){pararVoz();pararEp()}$("#sum").hidden=true;document.body.style.overflow="";pintarHoy()}
 /* libro completo de un resumen: dentro de la app si es de dominio público; si no, dónde conseguirlo legal */
 const nTit=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\(.*?\)/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
 function libroDe(d){const r=H.res.find(x=>x.id===d.id)||{};
@@ -111,6 +114,7 @@ function pintarSlide(){
 }
 function terminarRes(d){const ok=LS.get("resOk",{});ok[d.id]=hoyStr();LS.set("resOk",ok);
   const cs=LS.get("cards",{});d.tarjetas.forEach((t,k)=>{const key=d.id+"#"+k;if(!cs[key])cs[key]={b:0,due:hoyStr()}});LS.set("cards",cs);marcarHoy()}
+function irParte(n){if(n<0)return;if(H.cont&&H.contIds){const j=H.contIds.indexOf(n);if(j>=0){try{AU.currentTime=H.contIni[j]+0.01}catch(e){}H.i=n;pintarSlide();return}}irSlide(n)}
 function irSlide(n){if(n<0)return;if(n>=H.sl.length){history.back();return}pararAudio();H.i=n;pintarSlide()}
 
 /* voz: UN solo reproductor reutilizado (sigue sonando con la pantalla apagada) + controles en la pantalla de bloqueo */
@@ -122,10 +126,10 @@ function tocar(src,desde,alFinal){AU.onended=null;AU.ontimeupdate=null;if(AU.src
   const ir=()=>{try{if(desde)AU.currentTime=desde}catch(e){}AU.playbackRate=H.rate;AU.play().catch(()=>pararVoz())};
   if(AU.readyState>0)ir();else AU.addEventListener("loadedmetadata",ir,{once:true});AU.onended=alFinal;medios()}
 function medios(){if(!("mediaSession" in navigator)||!H.s)return;const d=H.s;
-  navigator.mediaSession.metadata=new MediaMetadata({title:H.ep?d.titulo+" · episodio":d.titulo,artist:d.autor||"Mario 360 Libros",album:"Mario 360 Libros",artwork:[{src:"icon-512.png",sizes:"512x512",type:"image/png"}]});
+  navigator.mediaSession.metadata=new MediaMetadata({title:H.ep?d.titulo+" · episodio":d.titulo,artist:d.autor||"Mario 360 Libros",album:"Mario 360 Libros",artwork:[{src:(window.spArte&&spArte(d))||"icon-512.png",sizes:"512x512",type:"image/png"}]});
   const h={play:()=>{H.playing=true;iconoPlay();AU.play()},pause:()=>{H.playing=false;iconoPlay();AU.pause()},
     seekbackward:()=>{AU.currentTime=Math.max(0,AU.currentTime-15)},seekforward:()=>{AU.currentTime=AU.currentTime+15},
-    nexttrack:H.ep?null:()=>{if(H.i<H.sl.length-1)irSlide(H.i+1)},previoustrack:H.ep?null:()=>{if(H.i>0)irSlide(H.i-1)}};
+    nexttrack:H.ep?null:()=>{if(H.i<H.sl.length-1)irParte(H.i+1)},previoustrack:H.ep?null:()=>{if(H.i>0)irParte(H.i-1)}};
   for(const k in h){try{navigator.mediaSession.setActionHandler(k,h[k])}catch(e){}}}
 function pararAudio(){try{speechSynthesis.cancel()}catch(e){}H.cont=null;if(!H.ep){AU.onended=null;AU.ontimeupdate=null;AU.pause()}}
 // Episodio completo (podcast de 2 voces): sigue sonando aunque cambies de pantalla o apagues el celular, y recuerda el minuto
@@ -162,7 +166,7 @@ async function continuo(d,n){
   if(durs.some(x=>!x))throw 0;
   const ini=[];let acc=0;for(const x of durs){ini.push(acc);acc+=x}
   if(H.contUrl)URL.revokeObjectURL(H.contUrl);H.contUrl=URL.createObjectURL(new Blob(bufs,{type:"audio/mpeg"}));
-  const ultimo=ids[ids.length-1];
+  const ultimo=ids[ids.length-1];H.contIds=ids;H.contIni=ini;
   tocar(H.contUrl,0,()=>{if(H.cont!==tok)return;H.cont=null;if(ultimo<H.sl.length-1&&H.playing){H.i=ultimo+1;pintarSlide()}else pararVoz()});
   AU.ontimeupdate=()=>{if(H.cont!==tok)return;const t=AU.currentTime;let j=0;while(j+1<ini.length&&t>=ini[j+1]-0.05)j++;
     const k=ids[j];if(k!==H.i&&H.s===d){H.i=k;pintarSlide()}};
@@ -196,7 +200,7 @@ function responder(sabe){const key=H.cola.shift();const cs=LS.get("cards",{});co
 /* ---------- Arranque ---------- */
 (function(){
   $("#sumClose").onclick=()=>history.back();$("#tarjClose").onclick=()=>history.back();
-  $("#sumPrev").onclick=()=>irSlide(H.i-1);$("#sumNext").onclick=()=>irSlide(H.i+1);
+  $("#sumPrev").onclick=()=>irParte(H.i-1);$("#sumNext").onclick=()=>H.i>=H.sl.length-1?irSlide(H.i+1):irParte(H.i+1);
   $("#sumPlay").onclick=()=>{H.playing=!H.playing;iconoPlay();if(H.ep&&H.epId===H.s.id){H.playing?(AU.playbackRate=H.rate,AU.play()):AU.pause();return}if(H.cont&&!H.playing){AU.pause();return}if(H.cont&&H.playing){AU.playbackRate=H.rate;AU.play().catch(()=>pararVoz());return}H.playing?hablar():AU.pause()};
   $("#sumVel").onclick=()=>{const v=[1,1.25,1.5,0.85];H.rate=v[(v.indexOf(H.rate)+1)%v.length];$("#sumVel").textContent=H.rate+"×";AU.playbackRate=H.rate};
   $("#repBtn").onclick=abrirTarjetas;
@@ -205,7 +209,7 @@ function responder(sabe){const key=H.cola.shift();const cs=LS.get("cards",{});co
   $("#ideaFav").onclick=()=>{const f=LS.get("favs",[]);if(!f.includes(H.idea.f)){f.push(H.idea.f);LS.set("favs",f)}toast("❤️ Guardada en tus frases")};
   $("#ideaShare").onclick=()=>{const t=`"${H.idea.f.replace(/^["“]|["”]$/g,"")}" — ${H.idea.r.autor}`;if(navigator.share)navigator.share({text:t}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(t);toast("Copiada")}};
   $("#ideaVer").onclick=()=>abrirRes(H.idea.r.id);
-  window.addEventListener("popstate",()=>{if(!$("#sum").hidden)cerrarRes();if(!$("#tarj").hidden)cerrarTarjetas()});
+  window.addEventListener("popstate",()=>{if(window.spAtras&&spAtras())return;if(!$("#sum").hidden)cerrarRes();if(!$("#tarj").hidden)cerrarTarjetas()});
   let x0=null;$("#sumBody").addEventListener("touchstart",e=>{x0=e.touches[0].clientX},{passive:true});
   $("#sumBody").addEventListener("touchend",e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>70)irSlide(H.i+(dx<0?1:-1))});
   try{speechSynthesis.getVoices()}catch(e){}
