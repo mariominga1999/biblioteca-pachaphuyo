@@ -34,7 +34,7 @@
     const leidos=toma((H.res||[]).filter(r=>o[r.id]),10);
 
     const fr=document.createElement("div");
-    fr.insertAdjacentHTML("beforeend",`<div class="i7-hola"><div><small>${saludo()}</small><b>Mario</b></div><div class="i7-chips"><span class="${n?"on":""}">🔥 ${n} ${n===1?"día":"días"}</span><span class="${meta?"on":""}">${meta?"✓ Meta cumplida":"🎯 Meta: 15 min"}</span></div></div>`);
+    fr.insertAdjacentHTML("beforeend",`<div class="i7-hola"><div><small>${saludo()}</small><b>${esc((LS.get("perfil",{}).nombre||"Mario"))}</b></div><div class="i7-chips"><span class="${n?"on":""}">🔥 ${n} ${n===1?"día":"días"}</span><span class="${meta?"on":""}">${meta?"✓ Meta cumplida":"🎯 Meta: 15 min"}</span></div></div>`);
 
     // Tarjeta grande
     const h=seguir[0];const hero=document.createElement("button");hero.className="i7-hero";

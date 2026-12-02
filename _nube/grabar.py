@@ -4,6 +4,15 @@ Lee las claves de GEMINI_KEYS (separadas por coma). Para cuando se acaba la cuot
 Deja los mp3 nuevos en _nube/nuevos/<LIB>/<cap>.mp3 (o votd/<i>.mp3)."""
 import os, re, json, time, base64, wave, subprocess, tempfile, sys
 from google import genai
+# Mantener despierta la nube gratis de "Mi cuenta" (Supabase pausa los proyectos sin uso en 7 días)
+try:
+    import urllib.request
+    urllib.request.urlopen(urllib.request.Request("https://utynveywzjsddftmaewf.supabase.co/rest/v1/rpc/m360_leer",
+        data=b'{"codigo":"M360-PING-PING-PING"}', method="POST",
+        headers={"apikey": "sb_publishable_nb9q14BDXeJKNZG5Mjfe7A_mWd-TyO7", "Content-Type": "application/json"}), timeout=20).read()
+    print("nube despierta")
+except Exception as e:
+    print("ping nube:", e)
 R = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = f"{R}/_nube/nuevos"
 KEYS = [k.strip() for k in os.environ["GEMINI_KEYS"].split(",") if k.strip()]
