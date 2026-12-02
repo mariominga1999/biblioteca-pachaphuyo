@@ -59,7 +59,7 @@ function bbSigGrab(c,ch){if(!BB.idx)return null;let i=BB.idx.findIndex(b=>b.c===
 function bbPrecargar(k){try{const [c,ch]=k.split("/"),nx=bbSigGrab(c,+ch);if(!nx)return;const nk=nx.c+"/"+nx.ch;if(BB.preK===nk)return;
   const p=new Audio();p.preload="auto";p.src=bbUrl(nk);p.load();BB.pre=p;BB.preK=nk}catch(e){}}
 function bbContinuar(c,ch){const nx=bbSigGrab(c,ch);if(!nx){toast("🎧 Terminaste todo lo que hay grabado",3500);return}
-  if(nx.c!==c){BB.nLib=(BB.nLib||0)+1;if(BB.nLib>=3){BB.nLib=0;toast("🌙 Terminaste 3 libros. Buenas noches",4000);return}}
+  
   BB.puente=true;let a=BB.au;const nk=nx.c+"/"+nx.ch;
   if(BB.pre&&BB.preK===nk){const v=BB.au;v.onended=v.ontimeupdate=v.onerror=null;a=BB.au=BB.pre;BB.pre=null;BB.preK=null;a.playbackRate=LS.get("bbVel",0.95)/0.95}
   else a.src=bbUrl(nk);

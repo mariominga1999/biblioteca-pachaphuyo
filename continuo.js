@@ -18,8 +18,7 @@
       await listo(s.sb);const ini=fin(s.sb);s.sb.appendBuffer(buf);await listo(s.sb);if(S!==s)return;
       s.segs.push({k,ini,fin:fin(s.sb)});
       const a=parte(k),nx=bbSigGrab(a.c,a.ch);
-      if(nx&&nx.c!==a.c){s.libs++;if(s.libs>=3){s.nextK=null;s.motivo="libros"}else s.nextK=nx.c+"/"+nx.ch}
-      else s.nextK=nx?nx.c+"/"+nx.ch:null;
+      s.nextK=nx?nx.c+"/"+nx.ch:null;
       if(!s.nextK&&s.ms.readyState==="open"){try{s.ms.endOfStream()}catch(e){}}
     }catch(e){if(S===s&&!s.segs.length)throw e;if(S===s){s.nextK=null;try{s.ms.endOfStream()}catch(x){}}}
     finally{s.cargando=false}
