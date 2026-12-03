@@ -134,6 +134,15 @@ def bloques(clave):
         cur = (cur + " " + v).strip()
     return out + ([cur] if cur else [])
 
+PRIO = ["Dinero y negocios", "Mentalidad y desarrollo personal", "Emprendimiento y empresa", "Hábitos y productividad",
+        "Liderazgo y gestión", "Ventas, marketing y comunicación", "Familia, pareja y crianza", "Fe y espiritualidad", "Psicología y mente"]
+def pendientes_res():
+    """Resúmenes públicos sin voz, por prioridad de tema (primero dinero, mentalidad, negocios…)."""
+    idx = json.load(open(f"{R}/resumenes/index.json"))
+    pr = lambda r: (PRIO.index(r.get("cat")) if r.get("cat") in PRIO else len(PRIO), -(r.get("minutos") or 0))
+    return [r["id"] for r in sorted(idx, key=pr) if not (r.get("voz") or {}).get("ep") and not (r.get("voz") or {}).get("a")
+            and os.path.exists(f"{R}/resumenes/{r['id']}.json") and not os.path.exists(f"{R}/_nube/nuevos_res/{r['id']}/episodio.mp3")]
+
 if __name__ == "__main__":
     # Reparto (Mario 26/11): se alternan un capítulo de la Biblia y una parte de audiolibro, hasta que se acabe la cuota o el tiempo.
     plan = json.load(open(f"{R}/_nube/plan.json"))
@@ -159,4 +168,19 @@ if __name__ == "__main__":
             print("ERROR", turno, str(e)[:200], flush=True)
             if turno == "L": lib.clear(); print("audiolibros en pausa por esta vez; sigo con la Biblia", flush=True)
         turno = "L" if turno == "B" else "B"
-    print("grabadas hoy: Biblia", n, "· audiolibros", nl)
+    # Resúmenes públicos en formato podcast (03/12): con lo que quede de cuota y tiempo
+    nr = 0
+    if not bib and time.time() < LIMITE and os.environ.get("RESUMENES", "1") == "1":
+        sys.modules.setdefault("grabar", sys.modules[__name__]); import episodio as E
+        for i in pendientes_res():
+            if time.time() > LIMITE: print("tiempo cumplido", flush=True); break
+            gp = f"{R}/_nube/guiones_res/{i}.json"; out = f"{R}/_nube/nuevos_res/{i}/episodio.mp3"
+            try:
+                if os.path.exists(gp): t = json.load(open(gp))
+                else:
+                    t = E.guion(json.load(open(f"{R}/resumenes/{i}.json")), KEYS)
+                    os.makedirs(os.path.dirname(gp), exist_ok=True); json.dump(t, open(gp, "w"), ensure_ascii=False, indent=0)
+                E.grabar_episodio(t, out); nr += 1; print("ok resumen", i, flush=True)
+            except SinCuota: print("cuota agotada en todas las claves", flush=True); break
+            except Exception as e: print("ERROR resumen", i, str(e)[:200], flush=True)
+    print("grabadas hoy: Biblia", n, "· audiolibros", nl, "· resúmenes", nr)

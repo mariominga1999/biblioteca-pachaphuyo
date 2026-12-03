@@ -87,6 +87,60 @@ def publicar_app():
     app = f"{DIST}/app"; shutil.rmtree(app, ignore_errors=True)
     shutil.copytree(R, app, ignore=shutil.ignore_patterns(".git", ".github", "_nube", "libros_pd", "README.md", ".DS_Store"))
     surge(app, APP)
+# ---------- Episodios de resúmenes públicos (03/12): sitios biblioteca-pachaphuyo-resN, máx. ~420 MB cada uno ----------
+def resumenes_nuevos():
+    nv = sorted(p for p in glob.glob(f"{R}/_nube/nuevos_res/*/episodio.mp3"))
+    if not nv: return
+    est_f = f"{R}/_nube/res_sitios.json"
+    est = json.load(open(est_f)) if os.path.exists(est_f) else {}
+    res_url = lambda n: f"https://biblioteca-pachaphuyo-res{n}.surge.sh"
+    n = max([v[0] for v in est.values()] or [1])
+    for p in nv:
+        i = p.split("/")[-2]; tam = os.path.getsize(p)
+        usado = sum(v[1] for k, v in est.items() if v[0] == n and k != i)
+        if usado + tam > 420e6: n += 1
+        est[i] = [n, tam]
+    nuevos_ids = {p.split("/")[-2] for p in nv}
+    for s in sorted({est[i][0] for i in nuevos_ids}):
+        d = f"{DIST}/res{s}"; shutil.rmtree(d, ignore_errors=True); os.makedirs(d); open(f"{d}/CORS", "w").write("*")
+        for i, (sn, _) in list(est.items()):
+            if sn != s: continue
+            dest = f"{d}/resumenes/audio/{i}/episodio.mp3"; os.makedirs(os.path.dirname(dest), exist_ok=True)
+            if i in nuevos_ids: shutil.copy(f"{R}/_nube/nuevos_res/{i}/episodio.mp3", dest)
+            elif not bajar(f"{res_url(s)}/resumenes/audio/{i}/episodio.mp3", dest): est.pop(i)
+        surge(d, res_url(s).replace("https://", ""))
+    # guardar en el repo partiendo SIEMPRE de lo último de GitHub (para no pisar cambios de Claude)
+    def git(*a): return subprocess.run(["git", *a], cwd=R, capture_output=True, text=True)
+    git("config", "user.name", "robot-biblia"); git("config", "user.email", "robot-biblia@users.noreply.github.com")
+    for intento in range(6):
+        git("fetch", "-q", "origin", "main")
+        ver = lambda f, defecto: json.loads(git("show", f"origin/main:{f}").stdout or defecto)
+        idx = ver("resumenes/index.json", "[]"); am = ver("audio-map.json", "{}")
+        est_r = ver("_nube/res_sitios.json", "{}"); est_r.update(est)
+        for i in nuevos_ids:
+            if i not in est: continue
+            r = json.loads(git("show", f"origin/main:resumenes/{i}.json").stdout)
+            r["episodio"] = f"audio/{i}/episodio.mp3"
+            json.dump(r, open(f"{R}/resumenes/{i}.json", "w"), ensure_ascii=False, separators=(",", ":"))
+            for e in idx:
+                if e["id"] == i: e["voz"] = {"a": 0, "n": len(r.get("ideas", [])), "pos": 0, "ep": 1}
+            am[f"resumenes/audio/{i}"] = res_url(est[i][0])
+        git("reset", "-q", "--mixed", "origin/main")
+        json.dump(idx, open(f"{R}/resumenes/index.json", "w"), ensure_ascii=False, separators=(",", ":"))
+        json.dump(am, open(f"{R}/audio-map.json", "w"), ensure_ascii=False, separators=(",", ":"))
+        json.dump(est_r, open(est_f, "w"), separators=(",", ":"))
+        git("add", "resumenes", "audio-map.json", "_nube/res_sitios.json", "_nube/guiones_res")
+        if git("diff", "--cached", "--quiet").returncode == 0: break
+        git("commit", "-q", "-m", f"Resúmenes con voz Jori y Cleo: {len(nuevos_ids)} episodios nuevos")
+        if git("push", "-q", "origin", "HEAD:main").returncode == 0:
+            print(f"resúmenes: {len(nuevos_ids)} episodios publicados", flush=True)
+            for p in nv: os.remove(p)
+            break
+        time.sleep(10 * (intento + 1))
+    global amap; amap = json.load(open(f"{R}/audio-map.json"))
+try: resumenes_nuevos()
+except (SystemExit, Exception) as e: print("no se pudieron publicar los resúmenes:", e, flush=True)
+
 if not nuevas: print("nada nuevo hoy: solo publico la app"); publicar_app(); raise SystemExit(0)
 libro = lambda k: k.split("/")[0]
 tocados = sorted({S[libro(k)] for k in nuevas})
