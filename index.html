@@ -14,7 +14,10 @@
 <link rel="stylesheet" href="privado.css">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Manrope:wght@400;600;800&family=Lora:wght@400;600&family=Merriweather:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&family=Crimson+Pro:wght@400;600&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Manrope:wght@400;600;800&family=Lora:wght@400;600&family=Merriweather:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&family=Crimson+Pro:wght@400;600&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap" media="print" onload="this.media='all'">
 <style>
 /* Layout: biblioteca en estante (grid de portadas) + lector inmersivo a pantalla completa con barras que aparecen al tocar el centro */
 :root{
@@ -279,9 +282,12 @@ button{font:inherit;color:inherit;cursor:pointer}
   <audio id="pAudio" preload="auto"></audio>
 </div>
 <div id="negro" hidden>Toca para volver</div>
-<script src="lib/jszip.min.js"></script>
-<script src="lib/pdf.worker.min.js"></script>
-<script src="lib/pdf.min.js"></script>
+<script>
+/* Lector EPUB y PDF: se cargan SOLO cuando se abre un libro (la app abre mucho más rápido) */
+const LIBS={};function cargaLib(src){return LIBS[src]||(LIBS[src]=new Promise((ok,no)=>{const e=document.createElement("script");e.src=src;e.onload=ok;e.onerror=()=>{delete LIBS[src];no(new Error("sin conexión"))};document.head.appendChild(e)}))}
+async function zipLib(){await cargaLib("lib/jszip.min.js");return JSZip}
+async function pdfLib(){await cargaLib("lib/pdf.min.js");try{pdfjsLib.GlobalWorkerOptions.workerSrc="lib/pdf.worker.min.js"}catch(e){}return pdfjsLib}
+</script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s);
@@ -321,7 +327,7 @@ function dirOf(p){const i=p.lastIndexOf("/");return i<0?"":p.slice(0,i+1)}
 function resolve(base,rel){if(!rel)return rel;rel=decodeURIComponent(rel.split("#")[0]);const parts=(dirOf(base)+rel).split("/");const out=[];for(const p of parts){if(p===".."){out.pop()}else if(p!=="."&&p!=="")out.push(p)}return out.join("/")}
 const xml=t=>new DOMParser().parseFromString(t,"application/xml");
 async function openEpub(buf){
-  const zip=await JSZip.loadAsync(buf);
+  const zip=await (await zipLib()).loadAsync(buf);
   const cont=xml(await zip.file("META-INF/container.xml").async("string"));
   const opfPath=cont.querySelector("rootfile").getAttribute("full-path");
   const opf=xml(await zip.file(opfPath).async("string"));
@@ -419,7 +425,7 @@ async function addFiles(files){
     try{
       const buf=await f.arrayBuffer();let title=f.name.replace(/\.(epub|pdf)$/i,""),author="",cover=null;
       if(isEpub){const bk=await openEpub(buf);title=bk.title||title;author=bk.author;cover=await epubCover(bk)}
-      else{try{const pdf=await pdfjsLib.getDocument({data:buf.slice(0)}).promise;const meta=await pdf.getMetadata().catch(()=>null);if(meta&&meta.info&&meta.info.Title&&meta.info.Title.length>2)title=meta.info.Title;if(meta&&meta.info&&meta.info.Author)author=meta.info.Author;
+      else{try{const pdf=await (await pdfLib()).getDocument({data:buf.slice(0)}).promise;const meta=await pdf.getMetadata().catch(()=>null);if(meta&&meta.info&&meta.info.Title&&meta.info.Title.length>2)title=meta.info.Title;if(meta&&meta.info&&meta.info.Author)author=meta.info.Author;
         const pg=await pdf.getPage(1);const vp=pg.getViewport({scale:1});const sc=360/vp.width;const v2=pg.getViewport({scale:sc});const cv=document.createElement("canvas");cv.width=v2.width;cv.height=v2.height;await pg.render({canvasContext:cv.getContext("2d"),viewport:v2}).promise;cover=await new Promise(r=>cv.toBlob(r,"image/jpeg",.85))}catch(e){}}
       const id="u-"+hash(f.name+f.size)+"-"+f.size;
       await store.put({id,title,author,type:isPdf?"pdf":"epub",blob:new Blob([buf],{type:isPdf?"application/pdf":"application/epub+zip"}),cover,added:Date.now()});
@@ -517,7 +523,7 @@ function buildToc(){
 /* PDF */
 async function openPdf(buf){
   frame.hidden=true;$("#hudTop").hidden=true;$("#hudBot").hidden=true;const w=$("#pdfwrap");w.hidden=false;w.innerHTML="";
-  R.pdf=await pdfjsLib.getDocument({data:buf}).promise;R.zoom=LS.get("pdfzoom:"+R.meta.id,1);
+  R.pdf=await (await pdfLib()).getDocument({data:buf}).promise;R.zoom=LS.get("pdfzoom:"+R.meta.id,1);
   const first=await R.pdf.getPage(1);const vp=first.getViewport({scale:1});R.pdfAR=vp.height/vp.width;
   for(let i=1;i<=R.pdf.numPages;i++){const d=document.createElement("div");d.className="pg";d.dataset.n=i;w.appendChild(d)}
   sizePdf();

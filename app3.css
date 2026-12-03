@@ -1,5 +1,5 @@
 /* ---------- Mario 360 Libros: estilo negro y dorado, decorado y con animaciones ---------- */
-@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap");
+
 :root{--bg:#f6f2ea;--surface:#fffdf8;--fg:#17140f;--muted:#6d665a;--line:#e4dccb;--accent:#a67c1f;--accent-fg:#fff;--oro:#c9a24a;--oro2:#e9cf86}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0d0d0f;--surface:#17171b;--fg:#efe9dc;--muted:#a39b8a;--line:#2b2a2f;--accent:#d4af37;--accent-fg:#111;--oro:#d4af37;--oro2:#f1d98b;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#0d0d0f;--surface:#17171b;--fg:#efe9dc;--muted:#a39b8a;--line:#2b2a2f;--accent:#d4af37;--accent-fg:#111;--oro:#d4af37;--oro2:#f1d98b;color-scheme:dark}
