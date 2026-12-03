@@ -47,7 +47,7 @@
       hero.insertAdjacentHTML("beforeend",`<div class="i7-cruz">✝</div><div class="i7-ht"><small>${bb.ult?"Sigue escuchando":"Empieza hoy"}</small><b>La Biblia</b><span>${esc(bb.nom)}</span></div><span class="i7-play">${PLAY}</span>`);
       hero.onclick=()=>{irTab("Biblia");abrirCap(bb.c,bb.ch).catch(()=>{})}}
     fr.appendChild(hero);
-    const ct0=$("#continue");if(ct0){ct0.classList.add("i7-libro");fr.appendChild(ct0)}
+    const ct0=$("#continue")||window.__ct0;if(ct0)window.__ct0=ct0;if(ct0){ct0.classList.add("i7-libro");fr.appendChild(ct0)}
 
     const f1=fila("Sigue donde te quedaste",seguir.slice(1),r=>"Vas en la "+((LS.get("rp:"+r.id,0)||0)+1));
     const f2=fila("Nuevos con voz 🎧",nuevos,r=>r.minutos+" min · "+esc(r.cat));

@@ -119,7 +119,7 @@
     q("#mpPlay").innerHTML=play?ICO.pause:ICO.play;q("#mpPr").style.width=(isFinite(dur)&&dur?cur/dur*100:0)+"%";MP.classList.toggle("sonando",play)}
   window.spMini=spMini;
   q("#mpPlay").onclick=e=>{e.stopPropagation();if(MP.dataset.f==="res"){q("#sumPlay").click()}else{PA.paused?PA.play():PA.pause()}setTimeout(spMini,80)};
-  q("#mpX").onclick=e=>{e.stopPropagation();if(MP.dataset.f==="res"){pararVoz();pararEp();miniRes=false}else{PA.pause();miniLib=false;try{savePos()}catch(x){}}spMini()};
+  q("#mpX").onclick=e=>{e.stopPropagation();if(MP.dataset.f==="res"){pararVoz();pararEp();miniRes=false}else{PA.pause();miniLib=false;try{savePosAu()}catch(x){}}spMini()};
   q("#mpIn").onclick=()=>{if(MP.dataset.f==="res"){abrirRes(H.s.id).then(()=>setTimeout(abrirSp,60))}else{q("#player").hidden=false;history.pushState({p:1},"")}MP.hidden=true};
   // un solo audio a la vez
   AU.addEventListener("play",()=>{ultimo="res";miniRes=true;if(!PA.paused)PA.pause();try{if(typeof BB!=="undefined"&&BB.au&&!BB.au.paused)bbCallar()}catch(e){}spMini();tiempoSp()});

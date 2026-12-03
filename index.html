@@ -395,10 +395,11 @@ async function renderLibrary(){
   if(!mine.length){gm.innerHTML=`<div class="empty" style="grid-column:1/-1">Aquí aparecen los EPUB y PDF que agregues. Toca “Agregar libro” y elige el archivo desde tu celular, Drive o Descargas. En la Mac también puedes arrastrarlo a esta ventana.</div>`}
   for(const b of mine)gm.appendChild(bookEl(b,true));
   const gc=$("#classics");gc.innerHTML="";for(const b of CLASSICS.filter(b=>!b.oculto))gc.appendChild(bookEl({...b,type:"epub"},false));
-  const last=LS.get("last",null);const all=[...mine,...CLASSICS];const lb=last&&all.find(b=>b.id===last);
-  const cont=$("#continue");
+  const last=LS.get("last",null);const all=[...mine,...CLASSICS];let lb=last&&all.find(b=>b.id===last),prox=false;
+  if(lb&&progressOf(lb.id)>=0.985){lb=typeof libroSiguiente==="function"?libroSiguiente(lb):null;prox=!!lb}
+  const cont=$("#continue")||window.__ct0;if(!cont)return;
   if(lb){const pct=progressOf(lb.id);cont.hidden=false;cont.innerHTML="";cont.appendChild(coverEl(lb));
-    const m=document.createElement("div");m.className="meta";m.innerHTML=`<span class="eyebrow">Seguir leyendo</span><span class="t">${esc(lb.title)}</span><span class="tag">${esc(lb.author||"")}</span><div class="bar"><i style="width:${(pct*100).toFixed(1)}%"></i></div><span class="tag">${Math.round(pct*100)}% leído</span>`;cont.appendChild(m);cont.onclick=()=>openBook(lb)}
+    const m=document.createElement("div");m.className="meta";m.innerHTML=`<span class="eyebrow">${prox?"📗 Tu próximo libro":"Seguir leyendo"}</span><span class="t">${esc(lb.title)}</span><span class="tag">${esc(lb.author||"")}</span><div class="bar"><i style="width:${(pct*100).toFixed(1)}%"></i></div><span class="tag">${Math.round(pct*100)}% leído</span>`;cont.appendChild(m);cont.onclick=()=>openBook(lb)}
   else cont.hidden=true;
 }
 function bookEl(b,mineFlag){
@@ -473,7 +474,7 @@ function updateHud(){
   if(!sliding)$("#slider").value=Math.round(pct*1000);
   savePos();
 }
-let saveT;function savePos(){clearTimeout(saveT);saveT=setTimeout(()=>{if(!R.meta)return;if(R.type==="epub")LS.set("pos:"+R.meta.id,{ch:R.ch,f:R.pages>1?R.page/(R.pages-1):0,pct:overallPct(),t:Date.now()});},250)}
+let saveT;function savePos(){clearTimeout(saveT);if(!R.meta||!R.book||R.type!=="epub")return;const k="pos:"+R.meta.id,v={ch:R.ch,f:R.pages>1?R.page/(R.pages-1):0,pct:overallPct(),t:Date.now()};saveT=setTimeout(()=>LS.set(k,v),250)}
 async function loadChapter(i,where){
   R.ch=Math.max(0,Math.min(R.book.spine.length-1,i));
   col.classList.remove("anim");col.style.transform="translate3d(0,0,0)";
@@ -580,7 +581,7 @@ const P={b:null,caps:[],i:0,sleep:0,sleepEnd:0,fin:false,fading:false,t:null};co
 const IC_PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',IC_PAUSE='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
 const fmt=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,"0");return h?`${h}:${String(m).padStart(2,"0")}:${x}`:`${m}:${x}`};
 const PS=Object.assign({rate:1,vol:1},LS.get("player",{}));
-function savePos(){if(P.b)LS.set("apos:"+P.b.id,{i:P.i,t:au.currentTime||0})}
+function savePosAu(){if(P.b)LS.set("apos:"+P.b.id,{i:P.i,t:au.currentTime||0})}
 async function openPlayer(b){
   try{const r=await fetch(b.audio+"capitulos.json",{cache:"no-cache"});P.caps=await r.json()}catch(e){toast("No se pudo cargar el audio. Revisa tu internet.");return}
   P.b=b;$("#player").hidden=false;$("#pTitle").textContent=b.title;const c=$("#pCover");c.innerHTML="";c.appendChild(coverEl(b));
@@ -591,7 +592,7 @@ function renderCaps(){const w=$("#pCaps");w.innerHTML="";P.caps.forEach((c,i)=>{
 function load(i,t,play){P.i=i;const c=P.caps[i];au.src=P.b.audio+c.f;au.playbackRate=PS.rate;$("#pCh").textContent=`${c.t} · ${i+1} de ${P.caps.length}`;
   [...$("#pCaps").children].forEach((x,k)=>x.setAttribute("aria-current",String(k===i)));
   au.addEventListener("loadedmetadata",()=>{if(t)au.currentTime=Math.min(t,au.duration-2);au.playbackRate=PS.rate},{once:true});
-  if(play)au.play().catch(()=>{});savePos();media()}
+  if(play)au.play().catch(()=>{});savePosAu();media()}
 function media(){if(!("mediaSession" in navigator)||!P.b)return;const c=P.caps[P.i];
   navigator.mediaSession.metadata=new MediaMetadata({title:c.t,artist:"Jori y Cleo",album:P.b.title,artwork:[{src:"icon-512.png",sizes:"512x512",type:"image/png"}]});
   const h={play:()=>au.play(),pause:()=>au.pause(),seekbackward:()=>au.currentTime-=30,seekforward:()=>au.currentTime+=30,previoustrack:()=>capAnt(),nexttrack:()=>capSig()};
@@ -604,15 +605,15 @@ function setSleep(v){P.bye=0;P.fin=v==="fin";P.sleep=P.fin?0:+v;P.sleepEnd=P.sle
   if(v!=="0"&&au.paused)au.play().catch(()=>{});toast(v==="0"?"Temporizador apagado":v==="fin"?"Se apaga al terminar el capítulo":`Se apaga en ${v} minutos`)}
 function tick(){const el=$("#pSleepInfo");
   if(P.sleepEnd){const left=(P.sleepEnd-Date.now())/1000;
-    if(left<=0){au.pause();au.volume=1;P.sleepEnd=0;P.sleep=0;P.bye=1;markSleep();el.textContent="Buenas noches 🌙";savePos();return}
+    if(left<=0){au.pause();au.volume=1;P.sleepEnd=0;P.sleep=0;P.bye=1;markSleep();el.textContent="Buenas noches 🌙";savePosAu();return}
     if(left<60&&!au.paused)au.volume=Math.max(0,left/60);el.textContent="Se apaga en "+fmt(left)}
   else if(P.fin){const left=(au.duration||0)-au.currentTime;if(left<45&&left>0)au.volume=Math.max(0,left/45);el.textContent="Se apaga al terminar el capítulo"}
   else if(!P.bye)el.textContent=""}
 setInterval(()=>{if(!$("#player").hidden||P.sleepEnd)tick()},1000);
 au.addEventListener("timeupdate",()=>{const d=au.duration||P.caps[P.i]?.d||0;$("#pCur").textContent=fmt(au.currentTime);$("#pDur").textContent="-"+fmt(d-au.currentTime);
-  if(!$("#pSeek").dragging)$("#pSeek").value=d?Math.round(au.currentTime/d*1000):0;if(Math.floor(au.currentTime)%5===0)savePos()});
+  if(!$("#pSeek").dragging)$("#pSeek").value=d?Math.round(au.currentTime/d*1000):0;if(Math.floor(au.currentTime)%5===0)savePosAu()});
 au.addEventListener("play",()=>{$("#pPlay").innerHTML=IC_PAUSE;$("#pPlay").setAttribute("aria-label","Pausa")});
-au.addEventListener("pause",()=>{$("#pPlay").innerHTML=IC_PLAY;$("#pPlay").setAttribute("aria-label","Reproducir");savePos()});
+au.addEventListener("pause",()=>{$("#pPlay").innerHTML=IC_PLAY;$("#pPlay").setAttribute("aria-label","Reproducir");savePosAu()});
 /* Precarga la siguiente parte 90 s antes del final: con la pantalla apagada el cambio es inmediato */
 au.addEventListener("timeupdate",()=>{try{if(!au.duration||au.duration-au.currentTime>90||!P.caps||P.i>=P.caps.length-1)return;const n=P.i+1;if(P.preN===n&&P.preB===P.b)return;P.preN=n;P.preB=P.b;
   const t=document.createElement("audio");t.preload="auto";t.muted=true;window.__preAud=t;t.src=P.b.audio+P.caps[n].f;t.load()}catch(e){}});
@@ -632,7 +633,7 @@ $("#pPrev").onclick=capAnt;$("#pNext").onclick=capSig;
 const sk=$("#pSeek");sk.addEventListener("input",()=>{sk.dragging=true});sk.addEventListener("change",()=>{sk.dragging=false;if(au.duration)au.currentTime=sk.value/1000*au.duration});
 $("#pSleep").onclick=e=>{const b=e.target.closest("button");if(b)setSleep(b.dataset.v)};
 $("#pRate").onclick=e=>{const b=e.target.closest("button");if(b)setRate(+b.dataset.v)};
-function closePlayer(){$("#player").hidden=true;savePos();renderLibrary()}
+function closePlayer(){$("#player").hidden=true;savePosAu();renderLibrary()}
 $("#pClose").onclick=()=>{if(history.state&&history.state.p)history.back();else closePlayer()};
 window.addEventListener("popstate",()=>{if(!$("#player").hidden)closePlayer()});
 $("#pDark").onclick=()=>{$("#negro").hidden=false};$("#negro").onclick=()=>{$("#negro").hidden=true};
@@ -653,6 +654,7 @@ if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().cat
 <script src="continuo.js"></script>
 <script src="reanudar.js"></script>
 <script src="cuenta.js"></script>
+<script src="siguiente.js"></script>
 <script src="spotify.js"></script>
 
 </html>
