@@ -180,7 +180,7 @@ if __name__ == "__main__":
                 else:
                     t = E.guion(json.load(open(f"{R}/resumenes/{i}.json")), KEYS)
                     os.makedirs(os.path.dirname(gp), exist_ok=True); json.dump(t, open(gp, "w"), ensure_ascii=False, indent=0)
-                E.grabar_episodio(t, out); nr += 1; print("ok resumen", i, flush=True)
+                E.grabar_episodio(t, out, cache=f"{R}/_nube/bloques_res/{i}"); nr += 1; print("ok resumen", i, flush=True)
             except SinCuota: print("cuota agotada en todas las claves", flush=True); break
             except Exception as e: print("ERROR resumen", i, str(e)[:200], flush=True)
     print("grabadas hoy: Biblia", n, "· audiolibros", nl, "· resúmenes", nr)

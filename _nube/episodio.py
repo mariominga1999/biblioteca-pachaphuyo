@@ -44,5 +44,16 @@ def guion(d, claves):
             err = e; print("  guion reintento:", str(e)[:140], flush=True); time.sleep(4)
     raise RuntimeError(f"no salió el guion: {err}")
 
-def grabar_episodio(turnos, salida):
-    G.a_mp3([G.voz_dialogo(b) for b in G.bloques_dialogo(turnos)], salida, pausa=0.3)
+def grabar_episodio(turnos, salida, cache=None):
+    """cache: carpeta donde guardar cada bloque ya grabado (si algo falla después, no se gasta la cuota otra vez)."""
+    import hashlib, os
+    partes = []
+    for b in G.bloques_dialogo(turnos):
+        f = None
+        if cache:
+            os.makedirs(cache, exist_ok=True)
+            f = f"{cache}/{hashlib.sha1(json.dumps(b, ensure_ascii=False).encode()).hexdigest()[:16]}.pcm"
+            if os.path.exists(f): partes.append(open(f, "rb").read()); continue
+        x = G.voz_dialogo(b); partes.append(x)
+        if f: open(f, "wb").write(x)
+    G.a_mp3(partes, salida, pausa=0.3)
