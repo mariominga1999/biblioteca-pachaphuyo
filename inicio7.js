@@ -61,7 +61,7 @@
     const f3=fila(g[0]?"Para ti · "+esc(g[0]):"Para ti",para,r=>(tieneVoz(r)?"🎧 ":"📖 ")+r.minutos+" min");
     const f4=fila("Ya terminaste ✓",leidos,()=>"Repasar");
     [f3,f4].forEach(f=>f&&fr.appendChild(f));
-    if(tok!==SEQ)return;box.className="i7";box.replaceChildren(...fr.childNodes);
+    if(tok!==SEQ)return;box.className=box.dataset.ya?"i7 quieto":"i7";box.dataset.ya=1;box.replaceChildren(...fr.childNodes);
     const ct=$("#continue");if(ct&&h&&!ct.hidden&&ct.textContent.includes(h.titulo))ct.hidden=true}
 
   const p0=window.pintarHoy;

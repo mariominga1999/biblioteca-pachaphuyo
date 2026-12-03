@@ -25,7 +25,7 @@
     const g=document.getElementById("classics");if(!g)return;
     let bar=document.getElementById("pdBar");
     const cats=["Todas",...new Set(CLASSICS.filter(b=>!b.oculto0).map(b=>b.cat||"Clásicos de siempre"))];
-    const h=`<input id="pdBusca" type="search" placeholder="🔎 Buscar entre ${CLASSICS.filter(b=>!b.oculto0).length} libros completos…" value="${e2(S.q)}" style="width:100%;box-sizing:border-box;margin:4px 0 8px;padding:11px 14px;border-radius:12px;border:1px solid var(--line,#ccc);font:16px var(--ui,inherit);background:var(--card,#fff);color:inherit">
+    const h=`<input id="pdBusca" type="search" placeholder="Buscar entre ${CLASSICS.filter(b=>!b.oculto0).length} libros completos…" value="${e2(S.q)}" style="width:100%;box-sizing:border-box;margin:4px 0 8px;padding:11px 14px;border-radius:12px;border:1px solid var(--line,#ccc);font:16px var(--ui,inherit);background:var(--card,#fff);color:inherit">
       <div class="filtros" style="margin-bottom:10px">${cats.map(c=>`<button data-c="${e2(c)}" class="${c===S.cat?"on":""}">${e2(c)}</button>`).join("")}</div>`;
     if(!bar){bar=document.createElement("div");bar.id="pdBar";g.before(bar);
       bar.addEventListener("click",ev=>{const b=ev.target.closest("button[data-c]");if(!b)return;S.cat=b.dataset.c;S.lim=60;refrescar()});

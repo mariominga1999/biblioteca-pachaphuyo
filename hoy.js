@@ -44,7 +44,7 @@ function pintarHoy(){
   $("#filtros").innerHTML=cats.map(c=>`<button class="${c===H.cat?"on":""}">${esc(c)}</button>`).join("");
   [...$("#filtros").children].forEach((b,i)=>b.onclick=()=>{H.cat=cats[i];H.lim=48;pintarHoy()});
   const ok=LS.get("resOk",{});const c=$("#resList");c.innerHTML="";
-  if(!$("#resBusca")){c.insertAdjacentHTML("beforebegin",'<input id="resBusca" type="search" placeholder="🔎 Buscar libro o autor…" style="width:100%;box-sizing:border-box;margin:6px 0 10px;padding:11px 14px;border-radius:12px;border:1px solid var(--line,#ccc);font:16px var(--ui,inherit);background:var(--card,#fff);color:inherit">');
+  if(!$("#resBusca")){c.insertAdjacentHTML("beforebegin",'<input id="resBusca" type="search" placeholder="Buscar libro o autor…" style="width:100%;box-sizing:border-box;margin:6px 0 10px;padding:11px 14px;border-radius:12px;border:1px solid var(--line,#ccc);font:16px var(--ui,inherit);background:var(--card,#fff);color:inherit">');
     $("#resBusca").oninput=()=>{H.lim=48;clearTimeout(H.tb);H.tb=setTimeout(pintarHoy,250)}}
   const nq=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");const q=nq($("#resBusca")&&$("#resBusca").value).trim();
   const lista=H.res.filter(r=>H.cat==="Todos"||r.cat===H.cat||(H.cat==="🔒 Privados"&&r.priv)||(H.cat==="❤️ Favoritos"&&LS.get("resFav",[]).includes(r.id))).filter(r=>!q||nq(r.titulo+" "+r.autor+" "+r.cat).includes(q));

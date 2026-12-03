@@ -1,0 +1,54 @@
+/* Pulido 03/12: iconos modernos, encabezado en una sola fila, texto sin huecos, toques al presionar */
+#ftags[hidden],#expTodo[hidden],#expPlan[hidden]{display:none!important}
+
+/* Iconos de línea en vez de emojis (cuenta y ajustes) */
+#ctaBtn.sin,#ajBtn{font-size:0!important;width:40px;height:40px;padding:0!important;border-radius:50%!important;display:grid!important;place-items:center;color:var(--fg)}
+#ctaBtn.sin::before,#ajBtn::before{content:"";width:20px;height:20px;background:currentColor;
+  -webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
+#ctaBtn.sin{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-4 3.6-7 8-7s8 3 8 7'/%3E%3C/svg%3E");box-shadow:none!important}
+#ajBtn{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12'/%3E%3Ccircle cx='16' cy='6' r='2'/%3E%3Ccircle cx='10' cy='12' r='2'/%3E%3Ccircle cx='18' cy='18' r='2'/%3E%3C/svg%3E")}
+#fsApp{width:40px;height:40px;border-radius:50%!important;display:grid!important;place-items:center;padding:0!important}
+#fsApp svg{width:18px;height:18px}
+
+/* Encabezado siempre en una fila; en celular "Agregar libro" queda como botón + dorado */
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.top>div:last-of-type{flex-wrap:nowrap!important;align-items:center}
+@media (max-width:520px){
+  #addBtn{font-size:0!important;width:40px;height:40px;padding:0!important;border-radius:50%!important;justify-content:center;
+    background:var(--accent,#d4a23c)!important;color:#1a1205!important;box-shadow:0 6px 16px -6px color-mix(in srgb,var(--accent,#d4a23c) 70%,transparent)}
+  #addBtn svg{width:20px;height:20px;margin:0!important}
+}
+
+/* Buscadores con lupa dibujada (sin emoji) */
+#pdBusca,#resBusca{padding-left:42px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E")!important;
+  background-repeat:no-repeat!important;background-position:14px 50%!important;background-size:18px!important}
+
+/* Texto justificado sin huecos feos: corta palabras con guion como un libro */
+#sumBody p,#sumBody li,#lcTxt,#lcTxt p{hyphens:auto;-webkit-hyphens:auto;text-wrap:pretty;overflow-wrap:break-word}
+h1,h2,h3{text-wrap:balance}
+
+/* Mis ideas vacía: tarjeta bonita */
+.vacio2{background:var(--surface);border:1px dashed var(--line);border-radius:22px;padding:28px 20px!important;margin-top:6px;line-height:1.5}
+.vacio2 .vc-ic{width:64px;height:64px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;font-size:30px;
+  background:color-mix(in srgb,var(--accent,#d4a23c) 18%,transparent)}
+.vacio2>b{display:block;font-size:18px;color:var(--fg);margin-bottom:6px}
+.vacio2 p{margin:0 auto 8px;max-width:34ch}
+.vacio2 .btn{margin:12px auto 0;justify-content:center}
+
+/* Toque al presionar: todo responde como app nativa */
+button,.rc,.sg-cd,[role=button]{-webkit-tap-highlight-color:transparent}
+button:not(:disabled):active,.rc:active,.sg-cd:active{scale:.96;transition:scale .08s}
+:focus-visible{outline:2.5px solid var(--accent,#d4a23c);outline-offset:2px}
+::selection{background:color-mix(in srgb,var(--accent,#d4a23c) 35%,transparent)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Entradas más ágiles (antes tardaban casi 1 s en aparecer todo) */
+.tab.entra>*{animation-duration:.3s!important;animation-delay:calc(min(var(--k,0),6) * 30ms)!important}
+.i7>*{animation-duration:.3s!important}
+/* El inicio se repinta varias veces al abrir: solo la primera vez entra con animación (antes parpadeaba en blanco) */
+.i7.quieto>*{animation:none!important}
+
+/* Encabezado: en celular botones algo más chicos para que todo quepa en una fila */
+.top{flex-wrap:nowrap!important}.top .brand{min-width:0}
+.top .brand h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:440px){.top>div:last-of-type{gap:6px!important}.top>div:last-of-type>button:not(#editBtn){width:36px!important;height:36px!important;min-width:36px}.top .brand h1{font-size:min(30px,7.6vw)!important}}
