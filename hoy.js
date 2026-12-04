@@ -72,7 +72,7 @@ function textoSlide(d,sl){
 async function abrirRes(id){
   if(H.s&&H.s.id===id&&sonandoRes()){$("#sum").hidden=false;document.body.style.overflow="hidden";pintarSlide();history.pushState({sum:1},"");window.spMini&&spMini();return}
   if(H.s&&H.s.id!==id){pararVoz();pararEp()}
-  let d;try{d=await detalle(id)}catch(e){toast("No se pudo abrir. Revisa tu internet.");return}
+  let d;try{d=await detalle(id)}catch(e){toast(navigator.onLine===false?"Sin internet: este resumen todavía no se guardó en tu celular. Ábrelo una vez con internet.":"No se pudo abrir. Revisa tu internet.",4500);return}
   H.s=d;H.sl=slides(d);H.i=Math.min(LS.get("rp:"+id,0),H.sl.length-1);
   $("#sumT").textContent=d.titulo;$("#sum").hidden=false;document.body.style.overflow="hidden";pintarSlide();
   history.pushState({sum:1},"");

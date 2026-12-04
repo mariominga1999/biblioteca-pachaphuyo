@@ -192,4 +192,15 @@
   new MutationObserver(()=>{clearTimeout(window.__ordT);window.__ordT=setTimeout(pintarInicio,120)}).observe(q("#paraTi")||document.body,{childList:true});
   oyentes.add(()=>{clearTimeout(window.__ordT2);window.__ordT2=setTimeout(()=>{pintarInicio();pintarBiblio();abrirTemaRefresco()},250)});
   setTimeout(()=>{try{pintarBiblio()}catch(e){}},1500);
+  /* ---------- Textos de TODOS los resúmenes guardados en el celular (≈4 MB): se leen sin internet ---------- */
+  async function guardarTextos(){if(navigator.onLine===false||!(H.res||[]).length||!window.caches)return;
+    const ver=(window.__ver||"")+":"+H.res.length;if(LS.get("textosOK","")===ver)return;
+    const urls=["resumenes/index.json"];H.res.forEach(r=>urls.push(r.priv?"privado/"+r.id+".bin":"resumenes/"+r.id+".json"));
+    if(H.res.some(r=>r.priv))urls.push("privado/indice.bin","privado/sal.txt");
+    const c=await caches.open("biblio-descargas");let i=0,mal=0;
+    const uno=async()=>{while(i<urls.length){const u=urls[i++];try{const r=await fetch(u,{cache:"no-cache"});if(r.ok)await c.put(new URL(u,location.href).href,r);else mal++}catch(e){mal++}}};
+    await Promise.all([1,2,3,4,5,6].map(uno));if(!mal)LS.set("textosOK",ver)}
+  let tTx=null;const programarTextos=()=>{clearTimeout(tTx);tTx=setTimeout(()=>guardarTextos().catch(()=>{}),6000)};
+  programarTextos();setInterval(programarTextos,10*60000);window.addEventListener("online",programarTextos);
+  let nTx=-1;setInterval(()=>{const n=(H.res||[]).length;if(n!==nTx){nTx=n;programarTextos()}},3000);
 })();
