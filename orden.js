@@ -159,20 +159,28 @@
   document.addEventListener("input",e=>{if(e.target.id==="resBusca")q("#ordTemas")?.classList.toggle("buscando",!!e.target.value.trim())});
 
   /* ---------- Biblioteca ordenada por temas ---------- */
+  /* Biblioteca: TODOS los libros a la vista, agrupados por tema (antes solo se veían unos cuantos).
+     Los botones de tema de arriba ahora llevan a su sección en vez de esconder los demás. */
   function pintarBiblio(){const g=q("#classics"),bar=q("#pdBar");if(!g||!bar||typeof bookEl!=="function")return;
+    if(!bar.dataset.ord){bar.dataset.ord=1;
+      bar.addEventListener("click",ev=>{const b=ev.target.closest("button[data-c]");if(!b||b.dataset.c==="Todas")return;
+        if(((q("#pdBusca")||{}).value||"").trim())return;
+        const sec=document.querySelector(`#pdEst [data-cat="${CSS.escape(b.dataset.c)}"]`);if(!sec)return;
+        ev.stopImmediatePropagation();ev.preventDefault();
+        bar.querySelectorAll(".filtros button").forEach(x=>x.classList.toggle("on",x===b));
+        const y=sec.getBoundingClientRect().top+scrollY-(bar.getBoundingClientRect().height+70);scrollTo(0,y)},true)}
     const on=bar.querySelector(".filtros button.on"),cat=on?on.dataset.c:"Todas",qq=(q("#pdBusca")||{}).value||"";
     let est=q("#pdEst");if(!est){est=document.createElement("div");est.id="pdEst";g.before(est)}
-    const estantes=cat==="Todas"&&!qq.trim();g.hidden=estantes;est.hidden=!estantes;
-    if(!estantes)return;
-    const L=CLASSICS.filter(b=>!b.oculto0),firma=L.length+"|"+Object.keys(REG()).length;if(est.dataset.f===firma)return;est.dataset.f=firma;est.innerHTML="";
+    const conSecciones=!qq.trim()&&(cat==="Todas"||!!est.querySelector(`[data-cat="${CSS.escape(cat)}"]`));
+    g.hidden=conSecciones;est.hidden=!conSecciones;if(!conSecciones)return;
+    const L=CLASSICS.filter(b=>!b.oculto0),firma=L.length+"|"+L.map(b=>b.id).join().length;if(est.dataset.f===firma)return;est.dataset.f=firma;est.innerHTML="";
     const cats={};for(const b of L){const c=b.cat||"Clásicos de siempre";(cats[c]=cats[c]||[]).push(b)}
     const orden=Object.keys(cats).sort((a,b)=>(a==="Clásicos de siempre"?-1:b==="Clásicos de siempre"?1:0)||cats[b].length-cats[a].length);
-    for(const c of orden){const f=filaHTML(`${ICO[c]||"📚"} ${esc(c)}`,`${cats[c].length}`,"ord-libros");
-      const ir=()=>{const b=bar.querySelector(`.filtros button[data-c="${CSS.escape(c)}"]`);b&&b.click();setTimeout(()=>bar.scrollIntoView({behavior:"smooth",block:"start"}),60)};
-      f.querySelector(".ord-tit").onclick=ir;
-      cats[c].slice(0,12).forEach(b=>{try{const el=bookEl({...b,type:"epub"},false);el.hidden=false;f.lastChild.appendChild(el)}catch(e){}});
-      if(cats[c].length>12){const m=document.createElement("button");m.className="ord-mas";m.innerHTML=`<b>Ver los ${cats[c].length}</b><span>›</span>`;m.onclick=ir;f.lastChild.appendChild(m)}
-      est.appendChild(f)}}
+    est.insertAdjacentHTML("beforeend",`<p class="pd-total">📚 ${L.length} libros completos en ${orden.length} temas. Toca un tema arriba para saltar a él.</p>`);
+    for(const c of orden){const sec=document.createElement("section");sec.className="pd-sec";sec.dataset.cat=c;
+      sec.innerHTML=`<h3><span>${ICO[c]||"📚"} ${esc(c)}</span><small>${cats[c].length} libros</small></h3><div class="grid pd-todos"></div>`;
+      const gr=sec.lastChild;cats[c].forEach(b=>{try{const el=bookEl({...b,type:"epub"},false);el.hidden=false;gr.appendChild(el)}catch(e){}});
+      est.appendChild(sec)}}
   if(typeof window.renderLibrary==="function"){const o=window.renderLibrary;window.renderLibrary=async function(){const r=await o.apply(this,arguments);try{pintarBiblio()}catch(e){}return r}}
 
   /* ---------- Sin internet ---------- */

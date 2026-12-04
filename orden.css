@@ -57,3 +57,11 @@
 .cp-grid .i7-cd{min-width:0;max-width:none}
 .ord-fila .i7-cd small,.cp-grid .i7-cd small{max-width:100%}
 .cp-grid .i7-voz,.ord-fila .i7-voz{top:6px!important;bottom:auto!important;right:6px}
+/* Biblioteca: todos los libros por tema */
+#pdBar{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:6px;margin:0 -2px;padding-left:2px;padding-right:2px}
+.pd-total{margin:6px 2px 4px;font-size:13.5px;color:var(--muted)}
+.pd-sec{margin-top:22px;scroll-margin-top:120px}
+.pd-sec h3{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 2px 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.pd-sec h3 span{font:900 19px var(--ui,system-ui)}.pd-sec h3 small{font:700 13px var(--ui,system-ui);color:var(--accent,#c8901e);white-space:nowrap}
+.pd-todos{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(100px,1fr))!important;gap:18px 12px!important}
+.pd-todos .book{min-width:0}
