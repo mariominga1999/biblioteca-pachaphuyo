@@ -25,31 +25,31 @@
     if(!refrescar){const m=await c.match(u);if(m)return +(m.headers.get("X-Tam")||0)}
     const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);
     const b=await r.blob();await c.put(u,new Response(b,{headers:{"Content-Type":r.headers.get("Content-Type")||b.type||"application/octet-stream","X-Tam":String(b.size)}}));return b.size}
-  async function bajar(key,info,audios,meta,prog){
+  async function bajar(key,info,audios,meta,prog,quieto){
     if(enCurso[key])return;enCurso[key]=0;avisar();
     try{try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
       const c=await caches.open(DC);let bytes=0;
       for(const u of meta){try{await guardar(c,u,true)}catch(e){}}
       for(let i=0;i<audios.length;i++){bytes+=await guardar(c,audios[i]);enCurso[key]=(i+1)/audios.length;prog&&prog(enCurso[key]);avisar()}
       const R=REG();R[key]={...info,urls:audios.map(abs),bytes,ts:Date.now()};setREG(R);
-      toast(`✅ Descargado: ${info.t} (${MB(bytes)}). Ya lo puedes escuchar sin internet.`,4200)}
-    catch(e){toast(navigator.onLine?"No se pudo descargar. Intenta otra vez.":"Sin internet: conéctate para descargar.",4200)}
+      if(!quieto)toast(`✅ Descargado: ${info.t} (${MB(bytes)}). Ya lo puedes escuchar sin internet.`,4200)}
+    catch(e){if(quieto)throw e;toast(navigator.onLine?"No se pudo descargar. Intenta otra vez.":"Sin internet: conéctate para descargar.",4200)}
     finally{delete enCurso[key];avisar()}}
   async function borrar(key){const R=REG(),x=R[key];if(!x)return;const c=await caches.open(DC);
     const otros=new Set(Object.entries(R).filter(([k])=>k!==key).flatMap(([,v])=>v.urls||[]));
     for(const u of x.urls||[])if(!otros.has(u))await c.delete(u);delete R[key];setREG(R)}
   const urlRes=m=>m.endsWith(".bin")?AUD(m):AUD("resumenes/"+m);
-  async function bajarRes(id){const r0=(H.res||[]).find(r=>r.id===id);let d;try{d=await detalle(id)}catch(e){toast("Sin internet: conéctate para descargar.");return}
+  async function bajarRes(id,quieto){const r0=(H.res||[]).find(r=>r.id===id);let d;try{d=await detalle(id)}catch(e){if(quieto)throw e;toast("Sin internet: conéctate para descargar.");return}
     const au=[];if(d.episodio)au.push(urlRes(d.episodio));(d.audios||[]).forEach(m=>{if(m)au.push(urlRes(m))});
-    if(!au.length){toast("Este resumen todavía no tiene voz.");return}
+    if(!au.length){if(!quieto)toast("Este resumen todavía no tiene voz.");return}
     const meta=r0&&r0.priv?["privado/"+id+".bin","privado/indice.bin","privado/sal.txt","audio-map.json"]:["resumenes/"+id+".json","resumenes/index.json","audio-map.json"];
-    await bajar("res:"+id,{tipo:"res",id,t:d.titulo,a:d.autor,c:r0&&r0.c,priv:!!(r0&&r0.priv)},[...new Set(au)],meta)}
-  async function bajarLib(b){let caps;try{caps=await (await fetch(b.audio+"capitulos.json")).json()}catch(e){toast("Sin internet: conéctate para descargar.");return}
-    await bajar("lib:"+b.id,{tipo:"lib",id:b.id,t:b.title,a:b.author,c:b.c},caps.map(x=>b.audio+x.f),[b.audio+"capitulos.json"])}
-  async function bajarBib(c){await bbIdx();const L=BB.idx.find(x=>x.c===c);if(!L)return;
+    await bajar("res:"+id,{tipo:"res",id,t:d.titulo,a:d.autor,c:r0&&r0.c,priv:!!(r0&&r0.priv)},[...new Set(au)],meta,null,quieto)}
+  async function bajarLib(b,quieto){let caps;try{caps=await (await fetch(b.audio+"capitulos.json")).json()}catch(e){if(quieto)throw e;toast("Sin internet: conéctate para descargar.");return}
+    await bajar("lib:"+b.id,{tipo:"lib",id:b.id,t:b.title,a:b.author,c:b.c},caps.map(x=>b.audio+x.f),[b.audio+"capitulos.json"],null,quieto)}
+  async function bajarBib(c,quieto){await bbIdx();const L=BB.idx.find(x=>x.c===c);if(!L)return;
     const ks=Array.from({length:L.k},(_,i)=>c+"/"+(i+1)).filter(k=>!BBAUD.size||BBAUD.has(k));
-    if(!ks.length){toast("Este libro todavía no tiene audio.");return}
-    await bajar("bib:"+c,{tipo:"bib",id:c,t:L.n,a:"Biblia en audio",c:["#3b2a14","#e9c98b"]},ks.map(k=>bbUrl(k)),["biblia/"+c+".json","biblia/index.json","biblia/audio.json","audio-map.json"])}
+    if(!ks.length){if(!quieto)toast("Este libro todavía no tiene audio.");return}
+    await bajar("bib:"+c,{tipo:"bib",id:c,t:L.n,a:"Biblia en audio",c:["#3b2a14","#e9c98b"]},ks.map(k=>bbUrl(k)),["biblia/"+c+".json","biblia/index.json","biblia/audio.json","audio-map.json"],null,quieto)}
   window.DESC={bajarRes,bajarLib,bajarBib,borrar,REG,enCurso};
 
   const SVG_DL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>';
@@ -203,4 +203,23 @@
   let tTx=null;const programarTextos=()=>{clearTimeout(tTx);tTx=setTimeout(()=>guardarTextos().catch(()=>{}),3000)};
   programarTextos();setInterval(programarTextos,10*60000);window.addEventListener("online",programarTextos);
   let nTx=-1;setInterval(()=>{const n=(H.res||[]).length;if(n!==nTx){nTx=n;programarTextos()}},3000);
+  /* ---------- AUTODESCARGA (04/12): todo lo que tiene voz se guarda SOLO en el celular, sin tocar nada ----------
+     Con wifi: audiolibros + todos los resúmenes con voz (públicos y privados) + el libro de la Biblia que estás oyendo y el siguiente.
+     Con datos móviles no descarga en bloque (para no gastar tu saldo). Se detiene si el celular se queda con poco espacio. */
+  let autoOn=false;
+  const conWifi=()=>{const c=navigator.connection;return !c||!c.type||c.type==="wifi"||c.type==="ethernet"||c.type==="unknown"||c.type==="other"};
+  async function hayEspacio(){try{const e=await navigator.storage.estimate();return (e.quota-e.usage)>400e6}catch(x){return true}}
+  async function autoDescargar(){if(autoOn||navigator.onLine===false||!conWifi()||!(H.res||[]).length)return;autoOn=true;let n=0;const n0=Object.keys(REG()).length;
+    try{const R=REG(),tareas=[];
+      (typeof CLASSICS!=="undefined"?CLASSICS:[]).filter(b=>b.audio&&!R["lib:"+b.id]).forEach(b=>tareas.push(()=>bajarLib(b,true)));
+      H.res.filter(r=>conVoz(r)&&!R["res:"+r.id]).forEach(r=>tareas.push(()=>bajarRes(r.id,true)));
+      const u=LS.get("bbUlt",null);if(u&&u[0]){try{await bbIdx();const i=BB.idx.findIndex(x=>x.c===u[0]);
+        [BB.idx[i],BB.idx[i+1]].filter(Boolean).forEach(L=>{if(!R["bib:"+L.c])tareas.push(()=>bajarBib(L.c,true))})}catch(e){}}
+      for(const t of tareas){if(navigator.onLine===false||!conWifi()||!(await hayEspacio()))break;
+        try{await t()}catch(e){}}
+    }finally{autoOn=false;n=Object.keys(REG()).length-n0;if(n)toast(`✅ ${n} audio${n>1?"s":""} guardado${n>1?"s":""} en tu celular: se escuchan sin internet`,4200)}}
+  window.autoDescargar=autoDescargar;
+  setTimeout(()=>autoDescargar().catch(()=>{}),9000);setInterval(()=>autoDescargar().catch(()=>{}),15*60000);
+  window.addEventListener("online",()=>setTimeout(()=>autoDescargar().catch(()=>{}),5000));
+  try{navigator.connection&&navigator.connection.addEventListener("change",()=>setTimeout(()=>autoDescargar().catch(()=>{}),5000))}catch(e){}
 })();
