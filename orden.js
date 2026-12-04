@@ -199,8 +199,8 @@
     if(H.res.some(r=>r.priv))urls.push("privado/indice.bin","privado/sal.txt");
     const c=await caches.open("biblio-descargas");let i=0,mal=0;
     const uno=async()=>{while(i<urls.length){const u=urls[i++];try{const r=await fetch(u,{cache:"no-cache"});if(r.ok)await c.put(new URL(u,location.href).href,r);else mal++}catch(e){mal++}}};
-    await Promise.all([1,2,3,4,5,6].map(uno));if(!mal)LS.set("textosOK",ver)}
-  let tTx=null;const programarTextos=()=>{clearTimeout(tTx);tTx=setTimeout(()=>guardarTextos().catch(()=>{}),6000)};
+    await Promise.all([1,2,3,4,5,6,7,8,9,10].map(uno));if(!mal)LS.set("textosOK",ver)}
+  let tTx=null;const programarTextos=()=>{clearTimeout(tTx);tTx=setTimeout(()=>guardarTextos().catch(()=>{}),3000)};
   programarTextos();setInterval(programarTextos,10*60000);window.addEventListener("online",programarTextos);
   let nTx=-1;setInterval(()=>{const n=(H.res||[]).length;if(n!==nTx){nTx=n;programarTextos()}},3000);
 })();
