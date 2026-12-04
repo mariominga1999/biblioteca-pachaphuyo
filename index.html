@@ -325,7 +325,7 @@ const store={all:()=>idb("readonly",s=>s.getAll()).catch(()=>[]),get:id=>idb("re
 /* ---------- EPUB parsing ---------- */
 function dirOf(p){const i=p.lastIndexOf("/");return i<0?"":p.slice(0,i+1)}
 function resolve(base,rel){if(!rel)return rel;rel=decodeURIComponent(rel.split("#")[0]);const parts=(dirOf(base)+rel).split("/");const out=[];for(const p of parts){if(p===".."){out.pop()}else if(p!=="."&&p!=="")out.push(p)}return out.join("/")}
-const xml=t=>new DOMParser().parseFromString(t,"application/xml");
+const xml=t=>new DOMParser().parseFromString(String(t).replace(/^\uFEFF/,"").trimStart(),"application/xml");
 async function openEpub(buf){
   const zip=await (await zipLib()).loadAsync(buf);
   const cont=xml(await zip.file("META-INF/container.xml").async("string"));
