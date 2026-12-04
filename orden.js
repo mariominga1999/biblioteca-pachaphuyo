@@ -215,8 +215,10 @@
   async function hayEspacio(){try{const e=await navigator.storage.estimate();return (e.quota-e.usage)>400e6}catch(x){return true}}
   async function autoDescargar(){if(autoOn||navigator.onLine===false||!conWifi()||!(H.res||[]).length)return;autoOn=true;let n=0;const n0=Object.keys(REG()).length;
     try{const c=await caches.open(DC);let lb=0;
-      for(const b of (typeof CLASSICS!=="undefined"?CLASSICS:[])){if(!b.file||navigator.onLine===false||!conWifi())continue;const u=abs(b.file);
-        if(await c.match(u))continue;try{const r=await fetch(u,{cache:"no-store"});if(r.ok){await c.put(u,r);lb++}}catch(e){}}
+      const cola=(typeof CLASSICS!=="undefined"?CLASSICS:[]).filter(b=>b.file).map(b=>abs(b.file));
+      const hilo=async()=>{while(cola.length){const u=cola.shift();if(navigator.onLine===false||!conWifi())return;
+        if(await c.match(u))continue;try{const r=await fetch(u,{cache:"no-store"});if(r.ok){await c.put(u,r);lb++}}catch(e){}}};
+      await Promise.all([1,2,3,4,5,6].map(hilo));
       if(lb)toast(`📚 ${lb} libro${lb>1?"s":""} guardado${lb>1?"s":""} en tu celular: se leen sin internet`,3800);
     }catch(e){}
     try{const R=REG(),tareas=[];
