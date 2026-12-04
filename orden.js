@@ -198,6 +198,9 @@
     const ver=(window.__ver||"")+":"+H.res.length;if(LS.get("textosOK","")===ver)return;
     const urls=["resumenes/index.json"];H.res.forEach(r=>urls.push(r.priv?"privado/"+r.id+".bin":"resumenes/"+r.id+".json"));
     if(H.res.some(r=>r.priv))urls.push("privado/indice.bin","privado/sal.txt");
+    urls.push("audio-map.json","libros/pd.json","biblia/index.json","biblia/audio.json","guias/index.json");
+    try{const bi=await (await fetch("biblia/index.json")).json();(bi.libros||bi).forEach(x=>x&&x.c&&urls.push("biblia/"+x.c+".json"))}catch(e){}
+    try{const gi=await (await fetch("guias/index.json")).json();(gi.guias||gi).forEach(g=>g&&g.id&&urls.push("guias/"+g.id+".md"))}catch(e){}
     const c=await caches.open("biblio-descargas");let i=0,mal=0;
     const uno=async()=>{while(i<urls.length){const u=urls[i++];try{const r=await fetch(u,{cache:"no-cache"});if(r.ok)await c.put(new URL(u,location.href).href,r);else mal++}catch(e){mal++}}};
     await Promise.all([1,2,3,4,5,6,7,8,9,10].map(uno));if(!mal)LS.set("textosOK",ver)}
@@ -211,6 +214,11 @@
   const conWifi=()=>{const c=navigator.connection;return !c||!c.type||c.type==="wifi"||c.type==="ethernet"||c.type==="unknown"||c.type==="other"};
   async function hayEspacio(){try{const e=await navigator.storage.estimate();return (e.quota-e.usage)>400e6}catch(x){return true}}
   async function autoDescargar(){if(autoOn||navigator.onLine===false||!conWifi()||!(H.res||[]).length)return;autoOn=true;let n=0;const n0=Object.keys(REG()).length;
+    try{const c=await caches.open(DC);let lb=0;
+      for(const b of (typeof CLASSICS!=="undefined"?CLASSICS:[])){if(!b.file||navigator.onLine===false||!conWifi())continue;const u=abs(b.file);
+        if(await c.match(u))continue;try{const r=await fetch(u,{cache:"no-store"});if(r.ok){await c.put(u,r);lb++}}catch(e){}}
+      if(lb)toast(`📚 ${lb} libro${lb>1?"s":""} guardado${lb>1?"s":""} en tu celular: se leen sin internet`,3800);
+    }catch(e){}
     try{const R=REG(),tareas=[];
       (typeof CLASSICS!=="undefined"?CLASSICS:[]).filter(b=>b.audio&&!R["lib:"+b.id]).forEach(b=>tareas.push(()=>bajarLib(b,true)));
       H.res.filter(r=>conVoz(r)&&!R["res:"+r.id]).forEach(r=>tareas.push(()=>bajarRes(r.id,true)));

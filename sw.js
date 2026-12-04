@@ -1,4 +1,4 @@
-const C="biblio-v46",D="biblio-descargas";   // D: audios descargados para escuchar sin internet (no se borra al actualizar)
+const C="biblio-v47",D="biblio-descargas";   // D: audios descargados para escuchar sin internet (no se borra al actualizar)
 const FILES=["./","index.html","hoy.css","hoy.js","app2.css","app2.js","app3.css","app3.js","app4.css","app4.js","app5.js","app6.js","app6.css","biblia.js","biblia.css","movil.js","movil.css","inicio7.js","inicio7.css","moderno.css","animado.css","animado.js","lectura.css","lectura.js","spotify.js","continuo.js","reanudar.js","cuenta.js","siguiente.js","pulido.css","orden.css","orden.js","spotify.css","biblia2.css","biblia2.js","audiolibros.css","audiolibros.js","privado.css","privado.js","pd.js","biblia/index.json","nube.js","manifest.webmanifest","icon-192.png","icon-512.png","icon-mask-512.png","lib/jszip.min.js","lib/pdf.min.js","lib/pdf.worker.min.js","libros/arte-hacer-dinero.epub","libros/como-piensa-el-hombre.epub","libros/tonicos-voluntad.epub"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==D).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
@@ -28,5 +28,7 @@ self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;c
   if(r.mode==="navigate"){e.respondWith(red(r,"index.html"));return}
   if(u.startsWith(self.location.origin)&&u.includes("version.json"))return;
   if(/\.(json|js|css)(\?|$)/.test(u)&&!u.includes("/lib/")&&u.startsWith(self.location.origin)){e.respondWith(red(r));return}
+  if(/\.(epub|pdf)(\?|$)/i.test(u)||u.includes("-libros.surge.sh/")){e.respondWith(caches.match(u.split("?")[0],{ignoreSearch:true}).then(m=>m||fetch(r).then(res=>{if(res.ok){const cp=res.clone();caches.open(D).then(c=>c.put(u.split("?")[0],cp))}return res})));return}
+  if(/\/guias\/.*\.md(\?|$)/.test(u)){e.respondWith(red(r));return}
   e.respondWith(caches.match(r).then(m=>m||Promise.race([fetch(r).then(res=>{if(res.ok&&(u.startsWith(self.location.origin)||u.includes("fonts.g"))){const cp=res.clone();caches.open(C).then(c=>c.put(r,cp))}return res}),
     new Promise(ok=>{if(u.includes("fonts.g"))setTimeout(()=>ok(Response.error()),3000)})])))});

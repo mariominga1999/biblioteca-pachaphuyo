@@ -511,7 +511,7 @@ async function openBook(b){
     await (document.fonts?document.fonts.ready:Promise.resolve());
     await loadChapter(pos?pos.ch:0,pos?pos.f:0);
     buildToc();
-  }catch(e){console.error(e);toast("No pude abrir este libro.",4000);closeReader();return}
+  }catch(e){console.error(e);toast(navigator.onLine===false?"Sin internet: este libro todavía no se guardó en tu celular. Abre la app con wifi unos minutos.":"No pude abrir este libro.",4500);closeReader();return}
   $("#loading").hidden=true;
   if(!LS.get("hintSeen",false)){toast("Toca los lados para pasar página. Toca el centro para el menú.",4200);LS.set("hintSeen",true)}
 }
