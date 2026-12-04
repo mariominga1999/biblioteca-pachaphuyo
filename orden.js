@@ -96,8 +96,9 @@
 
   /* ---------- Página de un tema ---------- */
   const pag=document.createElement("div");pag.id="catPag";pag.hidden=true;document.body.appendChild(pag);
-  function abrirTema(cat){const L=(H.res||[]).filter(r=>!r.priv&&r.cat===cat).sort((a,b)=>conVoz(b)-conVoz(a));const v=L.filter(conVoz);
-    pag.innerHTML=`<header><button class="ib2" aria-label="Volver">‹</button><div><b>${ICO[cat]||"📚"} ${esc(cat)}</b><small>${L.length} resúmenes · ${v.length} con voz</small></div></header>
+  const listaTema=cat=>(H.res||[]).filter(r=>cat==="🔒 Privados"?r.priv:cat.startsWith("🔐 ")?(r.priv&&r.cat===cat.slice(3)):(!r.priv&&r.cat===cat));
+  function abrirTema(cat){const L=listaTema(cat).sort((a,b)=>conVoz(b)-conVoz(a));const v=L.filter(conVoz);
+    pag.innerHTML=`<header><button class="ib2" aria-label="Volver">‹</button><div><b>${ICO[cat]||"📚"} ${esc(cat.replace(/^🔐 /,"🔐 Privado · "))}</b><small>${L.length} resúmenes · ${v.length} con voz</small></div></header>
       <div class="cp-cuerpo">${v.length?`<button class="dl-todo">${SVG_DL}<span>Descargar los ${v.length} con voz para escuchar sin internet</span></button>`:""}<div class="cp-grid"></div></div>`;
     const g=pag.querySelector(".cp-grid");L.forEach(r=>g.appendChild(cardRes(r)));
     pag.querySelector("header button").onclick=()=>history.back();
@@ -106,7 +107,7 @@
       t.disabled=true;for(let i=0;i<fal.length;i++){t.querySelector("span").textContent=`Descargando ${i+1} de ${fal.length}…`;await bajarRes(fal[i].id)}
       t.querySelector("span").textContent="Listo: todo el tema está en tu celular";t.disabled=false;abrirTemaRefresco()};
     pag.hidden=false;document.body.style.overflow="hidden";pag.scrollTop=0;pag.dataset.cat=cat;history.pushState({catPag:1},"")}
-  function abrirTemaRefresco(){if(!pag.hidden){const g=pag.querySelector(".cp-grid"),L=(H.res||[]).filter(r=>!r.priv&&r.cat===pag.dataset.cat).sort((a,b)=>conVoz(b)-conVoz(a));g.innerHTML="";L.forEach(r=>g.appendChild(cardRes(r)))}}
+  function abrirTemaRefresco(){if(!pag.hidden){const g=pag.querySelector(".cp-grid"),L=listaTema(pag.dataset.cat).sort((a,b)=>conVoz(b)-conVoz(a));g.innerHTML="";L.forEach(r=>g.appendChild(cardRes(r)))}}
   window.addEventListener("popstate",()=>{if(!pag.hidden){pag.hidden=true;document.body.style.overflow=""}});
   window.abrirTema=abrirTema;
 

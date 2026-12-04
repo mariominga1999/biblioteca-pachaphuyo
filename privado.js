@@ -10,6 +10,7 @@
     <button data-cat="🔒 Privados"><span class="pv-ic">📚</span><b>Ver todos</b><small>${abierto?n+" resúmenes":"🔒"}</small></button></div>`}
   async function ir(cat){
     if(!H.key){const c=prompt("Clave de tu sección privada:");if(!c)return;if(!(await abrirPrivado(c)))return}
+    if(window.abrirTema){abrirTema(cat==="🔒 Privados"?cat:"🔐 "+cat);return}
     H.cat=cat;pintarHoy();pintar(true);const f=document.getElementById("filtros");if(f)f.scrollIntoView({behavior:"smooth",block:"start"})}
   function pintar(forzar){const box=document.getElementById("paraTi");if(!box)return;let s=box.querySelector(".pv-fila");
     const h=html();if(s&&!forzar&&s.dataset.h===h)return;
