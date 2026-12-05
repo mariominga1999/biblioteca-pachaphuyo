@@ -30,7 +30,7 @@
     const nuevos=toma((H.res||[]).filter(r=>tieneVoz(r)&&!o[r.id]).sort((a,b)=>visto.has(a.id)-visto.has(b.id)),10);
     const resto=(H.res||[]).filter(r=>!o[r.id]);
     const sc=r=>(g.indexOf(r.cat)>=0?10-g.indexOf(r.cat)*3:0)+(tieneVoz(r)?3:0);
-    const para=toma(resto.slice().sort((a,b)=>sc(b)-sc(a)),10);
+    const para=window.ALG?toma(ALG.recomendar(resto.filter(r=>!usados.has(r.id)),10),10):toma(resto.slice().sort((a,b)=>sc(b)-sc(a)),10);try{window.ALG&&ALG.mostrado(para.map(r=>r.id))}catch(e){}
     const leidos=toma((H.res||[]).filter(r=>o[r.id]),10);
 
     const fr=document.createElement("div");

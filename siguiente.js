@@ -6,7 +6,7 @@
   const dia=Math.floor(Date.now()/864e5);
   const mezcla=id=>(hash(id+dia)%1000)/1000;
   function gustos(){const o=ok(),c={};for(const r of H.res||[])if(o[r.id])c[r.cat]=(c[r.cat]||0)+1;return c}
-  function recs(base,n,soloVoz){const o=ok(),g=gustos();
+  function recs(base,n,soloVoz){if(window.ALG)return ALG.recomendar(H.res||[],n,{base,soloVoz});const o=ok(),g=gustos();
     return (H.res||[]).filter(r=>!o[r.id]&&(!base||r.id!==base.id)&&(!soloVoz||conVoz(r)))
       .map(r=>({r,p:(base&&r.cat===base.cat?6:0)+(g[r.cat]||0)*1.5+(conVoz(r)?3:0)+((LS.get("rp:"+r.id,0)||0)>0?2:0)+mezcla(r.id)*2}))
       .sort((a,b)=>b.p-a.p).slice(0,n).map(x=>x.r)}

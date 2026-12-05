@@ -127,7 +127,7 @@
     d.innerHTML=`<button class="ord-tit"><span>${tit}</span>${sub?`<small>${sub} ›</small>`:""}</button><div class="i7-carr"></div>`;return d}
   function pintarInicio(){const hoy=q("#hoy"),pt=q("#paraTi");if(!hoy||!pt||!(H.res||[]).length)return;
     // Filas repetidas dentro de "Para ti" (los estantes por tema ya las cubren)
-    pt.querySelectorAll(".i7-fila").forEach(f=>{const t=(f.querySelector("h3")||{}).textContent||"";if(/^Nuevos con voz|^Para ti/.test(t))f.classList.add("ord-oculta")});
+    pt.querySelectorAll(".i7-fila").forEach(f=>{const t=(f.querySelector("h3")||{}).textContent||"";if(/^Nuevos con voz/.test(t))f.classList.add("ord-oculta")});
     // Descargados
     let dz=q("#ordDesc");const R=REG(),ks=Object.keys(R).sort((a,b)=>R[b].ts-R[a].ts);
     if(!dz){dz=document.createElement("div");dz.id="ordDesc"}
@@ -146,7 +146,7 @@
     if(filas.dataset.f!==firma){filas.dataset.f=firma;filas.innerHTML="";
       const vistos=LS.get("resOk",{});
       Object.keys(cats).sort((a,b)=>posCat(a)-posCat(b)||cats[b].length-cats[a].length).forEach(cat=>{
-        const L=cats[cat].slice().sort((a,b)=>(conVoz(b)-conVoz(a))||((vistos[a.id]?1:0)-(vistos[b.id]?1:0)));
+        const L=window.ALG?ALG.ordenarTema(cats[cat]):cats[cat].slice().sort((a,b)=>(conVoz(b)-conVoz(a))||((vistos[a.id]?1:0)-(vistos[b.id]?1:0)));
         const f=filaHTML(`${ICO[cat]||"📚"} ${esc(cat)}`,`${L.length}`);f.querySelector(".ord-tit").onclick=()=>abrirTema(cat);
         L.slice(0,12).forEach(r=>f.lastChild.appendChild(cardRes(r)));
         if(L.length>12){const m=document.createElement("button");m.className="ord-mas";m.innerHTML=`<b>Ver los ${L.length}</b><span>›</span>`;m.onclick=()=>abrirTema(cat);f.lastChild.appendChild(m)}
