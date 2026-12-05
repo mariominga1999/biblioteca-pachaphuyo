@@ -24,9 +24,9 @@ function nbMezclar(b,nubeManda){if(!b)return;const g=(k,d)=>LS.get(k,d);const un
   if(b.privCode&&!g("privCode",null))set("privCode",b.privCode);
   for(const [k,v] of Object.entries(b))if(NB_PREF.some(p=>k.startsWith(p))){const l=g(k,null);
     if(!l||nubeManda||(k.startsWith("pos:")&&(v&&v.pct||0)>(l.pct||0)))set(k,v)}}
-async function nbSubir(){const n=nubeLS();if(!n.codigo||NB.ocup)return;NB.ocup=true;
+async function nbSubir(){const n=nubeLS();if(!n.codigo)return;if(NB.ocup){NB.otra=true;return}NB.ocup=true;NB.otra=false;
   try{const t=await nbRpc("m360_guardar",{codigo:n.codigo,datos:await nbCifrar(n.codigo,nbPaquete())});nubeSet({ult:t,pend:false})}
-  catch(e){nubeSet({pend:true})}finally{NB.ocup=false}if(!$("#nubeHoja")?.hidden)nbPintar()}
+  catch(e){nubeSet({pend:true})}finally{NB.ocup=false;if(NB.otra){NB.otra=false;nbProgramar()}}if(!$("#nubeHoja")?.hidden)nbPintar()}
 async function nbBajar(c,nubeManda){const r=await nbRpc("m360_leer",{codigo:c});if(!r)return false;nbMezclar(await nbDescifrar(c,r.datos),nubeManda);return true}
 function nbProgramar(){if(!nubeLS().codigo)return;clearTimeout(NB.t);NB.t=setTimeout(nbSubir,4000)}
 // cada vez que la app guarda algo, se programa la subida

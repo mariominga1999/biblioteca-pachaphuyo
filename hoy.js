@@ -121,7 +121,7 @@ function irSlide(n){if(n<0)return;if(n>=H.sl.length){history.back();return}parar
 const AU=(()=>{const e=document.createElement("audio");e.preload="auto";e.setAttribute("playsinline","");document.body.appendChild(e);return e})();
 const BLOBS={};// partes ya descifradas: id#n -> url
 async function urlParte(d,n){const m=d.audios&&d.audios[n];if(!m)return null;if(!m.endsWith(".bin"))return AUD("resumenes/"+m);
-  const k=d.id+"#"+n;if(!BLOBS[k])BLOBS[k]=fetch(AUD(m)).then(r=>r.arrayBuffer()).then(descifrar).then(b=>URL.createObjectURL(new Blob([b],{type:"audio/mpeg"})));return BLOBS[k]}
+  const k=d.id+"#"+n;if(!BLOBS[k])BLOBS[k]=fetch(AUD(m)).then(r=>r.arrayBuffer()).then(descifrar).then(b=>URL.createObjectURL(new Blob([b],{type:"audio/mpeg"}))).catch(e=>{delete BLOBS[k];throw e});return BLOBS[k]}
 function tocar(src,desde,alFinal){AU.onended=null;AU.ontimeupdate=null;if(AU.src!==new URL(src,location.href).href)AU.src=src;
   const ir=()=>{try{if(desde)AU.currentTime=desde}catch(e){}AU.playbackRate=H.rate;AU.play().catch(()=>pararVoz())};
   if(AU.readyState>0)ir();else AU.addEventListener("loadedmetadata",ir,{once:true});AU.onended=alFinal;medios()}

@@ -368,7 +368,7 @@ async function chapterHTML(bk,i){
   for(const el of body.querySelectorAll("*")){for(const at of [...el.attributes]){const n=at.name.toLowerCase();if(n.startsWith("on")||n==="style"||n==="class"||n==="width"||n==="height"||n==="align")el.removeAttribute(at.name)}}
   const imgs=[...body.querySelectorAll("img,image")];
   for(const im of imgs){const attr=im.tagName.toLowerCase()==="img"?"src":(im.getAttribute("href")?"href":"xlink:href");const src=im.getAttribute(attr)||im.getAttributeNS("http://www.w3.org/1999/xlink","href");if(!src)continue;const p=resolve(it.href,src);
-    let u=blobCache.get(p);if(!u){const f=bk.zip.file(p);if(f){u=URL.createObjectURL(await f.async("blob"));blobCache.set(p,u)}}
+    const ck=(R.meta&&R.meta.id||"")+"|"+p;let u=blobCache.get(ck);if(!u){const f=bk.zip.file(p);if(f){u=URL.createObjectURL(await f.async("blob"));blobCache.set(ck,u)}}
     if(u){if(im.tagName.toLowerCase()==="img")im.setAttribute("src",u);else{const ni=document.createElement("img");ni.setAttribute("src",u);(im.closest("svg")||im).replaceWith(ni)}}}
   body.querySelectorAll("a[href]").forEach(a=>{const h=a.getAttribute("href");if(/^https?:/i.test(h)){a.setAttribute("target","_blank");a.setAttribute("rel","noopener")}else{a.setAttribute("data-in",resolve(it.href,h)+"#"+(h.split("#")[1]||""));a.removeAttribute("href");a.setAttribute("role","link")}});
   body.querySelectorAll("[id]").forEach(e=>e.setAttribute("data-aid",e.getAttribute("id")));
@@ -515,7 +515,7 @@ async function openBook(b){
   $("#loading").hidden=true;
   if(!LS.get("hintSeen",false)){toast("Toca los lados para pasar página. Toca el centro para el menú.",4200);LS.set("hintSeen",true)}
 }
-function closeReader(){savePos();reader.hidden=true;$("#library").hidden=false;R.book=null;R.pdf=null;$("#pdfwrap").innerHTML="";col.innerHTML="";wake(false);if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});renderLibrary()}
+function closeReader(){savePos();reader.hidden=true;$("#library").hidden=false;try{R.io&&R.io.disconnect()}catch(e){}R.io=null;try{R.pdf&&R.pdf.destroy()}catch(e){}blobCache.forEach(u=>URL.revokeObjectURL(u));blobCache.clear();R.book=null;R.pdf=null;$("#pdfwrap").innerHTML="";col.innerHTML="";wake(false);if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});renderLibrary()}
 function buildToc(){
   const L=$("#tocList");L.innerHTML="";const cur=chapLabel();
   for(const t of R.book.toc){const b=document.createElement("button");b.textContent=t.label;b.style.paddingLeft=(10+t.depth*16)+"px";if(t.label===cur)b.className="cur";b.onclick=async()=>{closePanels();reader.classList.remove("ui");await loadChapter(t.idx,t.frag)};L.appendChild(b)}
