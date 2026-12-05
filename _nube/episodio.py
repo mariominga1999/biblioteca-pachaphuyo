@@ -7,7 +7,7 @@ import json, re, time
 from google import genai
 import grabar as G
 
-MODELOS_TXT = ["gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.5-flash"]  # si uno está saturado (503), el siguiente
+MODELOS_TXT = ["gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.5-flash", "gemini-3.6-flash", "gemini-3-flash-preview"]  # si uno está saturado (503), el siguiente
 PROMPT = """Eres guionista de un podcast peruano de libros para UNA sola persona: Mario, mecánico y perito automotriz de Arequipa, dueño del taller Pachaphuyo Motors, papá de Benjamín. Lo escucha en moto o trabajando, con audífonos.
 Convierte el RESUMEN de abajo en un diálogo entre dos conductores:
 - "J": voz masculina, cálida y cercana. "C": voz femenina, dulce y segura. Se turnan de forma natural (no un párrafo larguísimo cada uno; turnos de 1 a 6 frases).
