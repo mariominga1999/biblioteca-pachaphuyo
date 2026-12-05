@@ -18,6 +18,8 @@ OUT = f"{R}/_nube/nuevos"
 KEYS = [k.strip() for k in os.environ["GEMINI_KEYS"].split(",") if k.strip()]
 LIMITE = time.time() + 60 * float(os.environ.get("MINUTOS", "70"))
 MODEL = os.environ.get("MODELO_TTS", "gemini-3.8-flash-tts")
+MODELOS = [MODEL] + [m for m in os.environ.get("MODELOS_RELEVO", "gemini-3.8-flash-lite-tts").split(",") if m and m != MODEL]   # relevo: misma voz, cuota aparte
+mi = 0; t_relevo = 0
 VOZ = "Charon"
 BLOQUE = int(os.environ.get("BLOQUE", "2000"))   # caracteres por pedido (menos pedidos = rinde más la cuota)
 ESTILO = ("narrador peruano de voz GRAVE, profunda, serena y cálida, como quien lee la Biblia en voz alta con reverencia y fe; "
@@ -47,8 +49,9 @@ def voz(texto):
     return llamar([{"type": "text", "text": texto, "annotations": [{"type": "speech_metadata", "style": ESTILO}]}], [{"voice": VOZ}])
 
 def llamar(content, sc):
-    global ki
+    global ki, MODEL, mi, t_relevo
     fallos = 0
+    if mi and time.time() - t_relevo > 7200: mi = 0; MODEL = MODELOS[0]; muertas.clear()   # cada 2 h vuelve a probar el modelo principal
     while True:
         for _ in range(len(KEYS)):
             if ki in muertas: ki = (ki + 1) % len(KEYS); continue
@@ -63,7 +66,10 @@ def llamar(content, sc):
                     time.sleep(10)
         # todas sin cuota: puede ser el límite POR MINUTO; esperar y volver a probar
         ESPERAS[0] += 1
-        if ESPERAS[0] > int(os.environ.get("RONDAS", "4")) or time.time() > LIMITE: raise SinCuota("todas las claves")
+        if ESPERAS[0] >= 2 and mi + 1 < len(MODELOS):   # cuota del día agotada: pasa al modelo de relevo
+            mi += 1; MODEL = MODELOS[mi]; t_relevo = time.time(); muertas.clear(); ki = 0; ESPERAS[0] = 0
+            print("  → relevo: sigo con", MODEL, flush=True); continue
+        if ESPERAS[0] > int(os.environ.get("RONDAS", "4")) or time.time() > LIMITE: mi = 0; MODEL = MODELOS[0]; raise SinCuota("todas las claves")
         print(f"  todas sin cuota, espero 70 s (ronda {ESPERAS[0]})", flush=True); time.sleep(70); muertas.clear(); ki = 0
 
 # ---------- Audiolibros con Jori (Mario) y Cleo (Andrea) ----------
