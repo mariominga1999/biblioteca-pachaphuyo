@@ -282,6 +282,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <audio id="pAudio" preload="auto"></audio>
 </div>
 <div id="negro" hidden>Toca para volver</div>
+<script src="firme.js"></script>
 <script>
 /* Lector EPUB y PDF: se cargan SOLO cuando se abre un libro (la app abre mucho más rápido) */
 const LIBS={};function cargaLib(src){return LIBS[src]||(LIBS[src]=new Promise((ok,no)=>{const e=document.createElement("script");e.src=src;e.onload=ok;e.onerror=()=>{delete LIBS[src];no(new Error("sin conexión"))};document.head.appendChild(e)}))}
