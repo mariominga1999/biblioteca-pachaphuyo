@@ -71,6 +71,8 @@ def publicar_libros_pd():
         with urllib.request.urlopen(f"https://{LIBROS_SITIO}/lista.txt", timeout=60) as r: remota = r.read().decode()
     except Exception: remota = ""
     if remota.strip() == lista.strip(): print("libros completos: sin cambios"); return
+    import rama_audios as RA   # 07/12: los EPUB van a GitHub Pages (rama audios, carpeta libros/); Surge sigue con lista.txt de control
+    RA.subir({f"libros/{x}": os.path.join(src, x) for x in os.listdir(src) if x.endswith(".epub")}, "Libros completos (EPUB)", f"{DIST}/rama_audios")
     d = f"{DIST}/libros"; shutil.rmtree(d, ignore_errors=True); shutil.copytree(src, d)
     open(f"{d}/CORS", "w").write("*"); open(f"{d}/lista.txt", "w").write(lista)
     surge(d, LIBROS_SITIO)

@@ -2,7 +2,7 @@
    Agrega filtros por categoría, buscador y "ver más" a la sección "Biblioteca Pachaphuyo". */
 "use strict";
 (function(){
-  const SITIO="https://biblioteca-pachaphuyo-libros.surge.sh/";
+  const SITIO="https://mariominga1999.github.io/biblioteca-pachaphuyo/libros/";   // 07/12: antes en Surge (lento)
   const COL={"Novelas que hay que leer":["#3b1f2b","#f4c2a1"],"Cuentos y relatos":["#2b2440","#f7d774"],"Poesía y teatro":["#3a1430","#f6a6c8"],
     "Historia universal":["#2f2a1a","#e8c872"],"Perú y Latinoamérica":["#5a1414","#ffd2a8"],"Filosofía y sabiduría":["#1d2b3a","#a8d8ff"],
     "Mentalidad y desarrollo personal":["#14352b","#8ff0c4"],"Fe y espiritualidad":["#3b2a14","#e9c98b"],"Ciencia y tecnología":["#0f2a3a","#7fe3ff"],
