@@ -3,7 +3,9 @@
 "use strict";
 const NB={url:"https://utynveywzjsddftmaewf.supabase.co",key:"sb_publishable_nb9q14BDXeJKNZG5Mjfe7A_mWd-TyO7",t:0,ocup:false};
 const NB_KEYS=["notas","notasBorr","favs","cards","dias","resOk","privCode","tab"];
-const NB_PREF=["pos:","apos:","rp:"];
+const NB_PREF=["pos:","apos:","rp:","ep:"];
+// 07/12: también terminados, logros, favoritos y la Biblia (se suman sin borrar lo que haya en el celular)
+const NB_EXTRA=["libFin","libOk","logros","resFav","bbFav","bbPlanes","bbUlt"];NB_KEYS.push(...NB_EXTRA);
 const nubeLS=()=>LS.get("nube",{});const nubeSet=o=>{const n=Object.assign(nubeLS(),o);try{localStorage.setItem("nube",JSON.stringify(n))}catch(e){}};
 async function nbRpc(f,b){const r=await fetch(`${NB.url}/rest/v1/rpc/${f}`,{method:"POST",headers:{apikey:NB.key,"Content-Type":"application/json"},body:JSON.stringify(b)});if(!r.ok)throw new Error("nube "+r.status);return r.json()}
 async function nbLlave(c){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(c),"PBKDF2",false,["deriveKey"]);
@@ -22,6 +24,8 @@ function nbMezclar(b,nubeManda){if(!b)return;const g=(k,d)=>LS.get(k,d);const un
   set("resOk",Object.assign({},b.resOk||{},g("resOk",{})));
   const cs=Object.assign({},g("cards",{}));for(const [k,v] of Object.entries(b.cards||{}))if(!cs[k]||v.due>cs[k].due)cs[k]=v;set("cards",cs);
   if(b.privCode&&!g("privCode",null))set("privCode",b.privCode);
+  for(const k of NB_EXTRA){const v=b[k],l=g(k,null);if(v==null)continue;
+    if(k==="bbUlt"){if(l==null||nubeManda)set(k,v)}else if(Array.isArray(v))set(k,Array.isArray(l)?uni(l,v):v);else if(typeof v==="object"&&l&&typeof l==="object"&&!Array.isArray(l))set(k,Object.assign({},v,l));else if(l==null||nubeManda)set(k,v)}
   for(const [k,v] of Object.entries(b))if(NB_PREF.some(p=>k.startsWith(p))){const l=g(k,null);
     if(!l||nubeManda||(k.startsWith("pos:")&&(v&&v.pct||0)>(l.pct||0)))set(k,v)}}
 async function nbSubir(){const n=nubeLS();if(!n.codigo)return;if(NB.ocup){NB.otra=true;return}NB.ocup=true;NB.otra=false;
@@ -58,3 +62,6 @@ function nbPintar(){const n=nubeLS(),h=$("#nubeCuerpo");if(!h)return;
   addEventListener("online",()=>{if(nubeLS().pend)nbSubir()});
   const n=nubeLS();if(n.codigo)nbBajar(n.codigo,false).then(()=>{nbSubir();if(typeof pintarHoy==="function")pintarHoy()}).catch(()=>{});
 })();
+
+// 07/12: si una subida falló (sin señal), se reintenta al volver internet y al abrir la app
+addEventListener("online",()=>{if(nubeLS().pend)nbSubir()});setTimeout(()=>{if(nubeLS().codigo&&nubeLS().pend)nbSubir()},8000);
