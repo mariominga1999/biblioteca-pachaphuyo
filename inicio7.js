@@ -42,7 +42,7 @@
       hero.style.setProperty("--c",(h.c&&h.c[0])||"#333");
       hero.appendChild(coverEl({title:h.titulo,author:h.autor,c:h.c,type:"res"}));
       hero.insertAdjacentHTML("beforeend",`<div class="i7-ht"><small>Continúa</small><b>${esc(h.titulo)}</b><span>${esc(h.autor)}</span><div class="i7-bar"><i style="width:${pct}%"></i></div><em>${pct}% · ${h.minutos} min</em></div><span class="i7-play">${PLAY}</span>`);
-      hero.onclick=()=>abrirRes(h.id)}
+      hero.dataset.id=h.id;hero.onclick=()=>abrirRes(h.id)}
     else{const bb=await heroBiblia();hero.classList.add("bib");
       hero.insertAdjacentHTML("beforeend",`<div class="i7-cruz">✝</div><div class="i7-ht"><small>${bb.ult?"Sigue escuchando":"Empieza hoy"}</small><b>La Biblia</b><span>${esc(bb.nom)}</span></div><span class="i7-play">${PLAY}</span>`);
       hero.onclick=()=>{irTab("Biblia");abrirCap(bb.c,bb.ch).catch(()=>{})}}

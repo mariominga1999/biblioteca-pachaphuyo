@@ -405,7 +405,7 @@ async function renderLibrary(){
   const last=LS.get("last",null);const all=[...mine,...CLASSICS];let lb=last&&all.find(b=>b.id===last),prox=false;
   if(lb&&progressOf(lb.id)>=0.985){lb=typeof libroSiguiente==="function"?libroSiguiente(lb):null;prox=!!lb}
   const cont=$("#continue")||window.__ct0;if(!cont)return;
-  if(lb){const pct=progressOf(lb.id);cont.hidden=false;cont.innerHTML="";cont.appendChild(coverEl(lb));
+  if(lb){const pct=progressOf(lb.id);cont.hidden=false;cont.innerHTML="";cont.dataset.id=lb.id;if(prox)cont.dataset.prox=1;else delete cont.dataset.prox;cont.appendChild(coverEl(lb));
     const m=document.createElement("div");m.className="meta";m.innerHTML=`<span class="eyebrow">${prox?"📗 Tu próximo libro":"Seguir leyendo"}</span><span class="t">${esc(lb.title)}</span><span class="tag">${esc(lb.author||"")}</span><div class="bar"><i style="width:${(pct*100).toFixed(1)}%"></i></div><span class="tag">${Math.round(pct*100)}% leído</span>`;cont.appendChild(m);cont.onclick=()=>openBook(lb)}
   else cont.hidden=true;
 }
@@ -665,5 +665,6 @@ if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().cat
 <script src="siguiente.js"></script>
 <script src="spotify.js"></script>
 <script src="orden.js"></script>
+<script src="terminado.js"></script>
 
 </html>
