@@ -93,22 +93,12 @@ def resumenes_nuevos():
     if not nv: return
     est_f = f"{R}/_nube/res_sitios.json"
     est = json.load(open(est_f)) if os.path.exists(est_f) else {}
-    res_url = lambda n: f"https://biblioteca-pachaphuyo-res{n}.surge.sh"
-    n = max([v[0] for v in est.values()] or [1])
-    for p in nv:
-        i = p.split("/")[-2]; tam = os.path.getsize(p)
-        usado = sum(v[1] for k, v in est.items() if v[0] == n and k != i)
-        if usado + tam > 420e6: n += 1
-        est[i] = [n, tam]
+    import rama_audios as RA   # 07/12: los episodios nuevos van a GitHub Pages (Surge era lento y cortaba)
+    res_url = lambda n: RA.BASE if n == "gh" else f"https://biblioteca-pachaphuyo-res{n}.surge.sh"
     nuevos_ids = {p.split("/")[-2] for p in nv}
-    for s in sorted({est[i][0] for i in nuevos_ids}):
-        d = f"{DIST}/res{s}"; shutil.rmtree(d, ignore_errors=True); os.makedirs(d); open(f"{d}/CORS", "w").write("*")
-        for i, (sn, _) in list(est.items()):
-            if sn != s: continue
-            dest = f"{d}/resumenes/audio/{i}/episodio.mp3"; os.makedirs(os.path.dirname(dest), exist_ok=True)
-            if i in nuevos_ids: shutil.copy(f"{R}/_nube/nuevos_res/{i}/episodio.mp3", dest)
-            elif not bajar(f"{res_url(s)}/resumenes/audio/{i}/episodio.mp3", dest): est.pop(i)
-        surge(d, res_url(s).replace("https://", ""))
+    RA.subir({f"resumenes/audio/{i}/episodio.mp3": f"{R}/_nube/nuevos_res/{i}/episodio.mp3" for i in nuevos_ids},
+             f"Resúmenes: {len(nuevos_ids)} episodios nuevos", f"{DIST}/rama_audios")
+    for i in nuevos_ids: est[i] = ["gh", os.path.getsize(f"{R}/_nube/nuevos_res/{i}/episodio.mp3")]
     # guardar en el repo partiendo SIEMPRE de lo último de GitHub (para no pisar cambios de Claude)
     def git(*a): return subprocess.run(["git", *a], cwd=R, capture_output=True, text=True)
     git("config", "user.name", "robot-biblia"); git("config", "user.email", "robot-biblia@users.noreply.github.com")
