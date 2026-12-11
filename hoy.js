@@ -26,7 +26,10 @@ async function descifrar(buf){const u=new Uint8Array(buf);return crypto.subtle.d
 async function abrirPrivado(code,silencio){
   try{H.key=await llavePriv(code);const idx=JSON.parse(new TextDecoder().decode(await descifrar(await (await fetch("privado/indice.bin",{cache:"no-cache"})).arrayBuffer())));
     LS.set("privCode",code.trim().toUpperCase());H.res=H.res.filter(r=>!r.priv).concat(idx);if(!silencio)toast("🔓 Sección privada abierta: "+idx.length+" resúmenes");pintarHoy();return true}
-  catch(e){H.key=null;if(!silencio)toast("Clave incorrecta");return false}}
+  catch(e){H.key=null;const clave=e&&e.name==="OperationError";
+    if(!silencio)toast(clave?"Clave incorrecta":"El servidor está lento. Intenta otra vez en unos segundos.",3500);
+    else if(!clave&&(abrirPrivado.n=(abrirPrivado.n||0)+1)<6)setTimeout(()=>{if(!H.key)abrirPrivado(code,true)},6000);   // no perder la sección privada por un corte
+    return false}}
 
 function pintarHoy(){
   const box=$("#hoy");if(!box)return;
@@ -72,7 +75,8 @@ function textoSlide(d,sl){
 async function abrirRes(id){
   if(H.s&&H.s.id===id&&sonandoRes()){$("#sum").hidden=false;document.body.style.overflow="hidden";pintarSlide();history.pushState({sum:1},"");window.spMini&&spMini();return}
   if(H.s&&H.s.id!==id){pararVoz();pararEp()}
-  let d;try{d=await detalle(id)}catch(e){toast(navigator.onLine===false?"Sin internet: este resumen todavía no se guardó en tu celular. Ábrelo una vez con internet.":"No se pudo abrir. Revisa tu internet.",4500);return}
+  let d;const av=setTimeout(()=>toast("Abriendo…",6000),500);try{d=await detalle(id)}catch(e){clearTimeout(av);toast(navigator.onLine===false?"Sin internet: este resumen todavía no se guardó en tu celular. Ábrelo una vez con internet.":"No se pudo abrir. Revisa tu internet.",4500);return}
+  clearTimeout(av);{const tt=$("#toast");if(tt&&tt.textContent==="Abriendo…")tt.hidden=true}
   H.s=d;H.sl=slides(d);H.i=Math.min(LS.get("rp:"+id,0),H.sl.length-1);
   $("#sumT").textContent=d.titulo;$("#sum").hidden=false;document.body.style.overflow="hidden";pintarSlide();
   history.pushState({sum:1},"");

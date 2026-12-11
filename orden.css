@@ -20,7 +20,7 @@
 .ord-libros .i7-carr>*:not(.ord-mas){flex:0 0 118px;width:118px;scroll-snap-align:start}
 .ord-libros .i7-carr>.ord-mas{height:auto;min-height:150px}
 /* Página de un tema */
-#catPag{position:fixed;inset:0;z-index:70;background:var(--bg);overflow-y:auto;animation:cpEntra .22s ease-out}
+#catPag{position:fixed;inset:0;z-index:34;background:var(--bg);overflow-y:auto;animation:cpEntra .22s ease-out}
 #catPag[hidden]{display:none}
 @keyframes cpEntra{from{opacity:0;transform:translateY(14px)}}
 #catPag header{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 12px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}

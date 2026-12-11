@@ -108,7 +108,11 @@
       t.querySelector("span").textContent="Listo: todo el tema está en tu celular";t.disabled=false;abrirTemaRefresco()};
     pag.hidden=false;document.body.style.overflow="hidden";pag.scrollTop=0;pag.dataset.cat=cat;history.pushState({catPag:1},"")}
   function abrirTemaRefresco(){if(!pag.hidden){const g=pag.querySelector(".cp-grid"),L=listaTema(pag.dataset.cat).sort((a,b)=>conVoz(b)-conVoz(a));g.innerHTML="";L.forEach(r=>g.appendChild(cardRes(r)))}}
-  window.addEventListener("popstate",()=>{if(!pag.hidden){pag.hidden=true;document.body.style.overflow=""}});
+  // 11/12: la página del tema va DEBAJO del resumen/reproductor (antes los tapaba y parecía que el libro no abría); al volver atrás se regresa al tema
+  window.addEventListener("popstate",e=>{if(pag.hidden)return;const s=e.state||{};
+    if(s.catPag||s.sum||s.sp||s.p){setTimeout(()=>{if(!pag.hidden)document.body.style.overflow="hidden"},0);return}
+    pag.hidden=true;document.body.style.overflow=""});
+  if(typeof openBook==="function"){const ob=openBook;openBook=function(){pag.hidden=true;return ob.apply(this,arguments)}}
   window.abrirTema=abrirTema;
 
   /* ---------- Hoja "Mis descargas" ---------- */

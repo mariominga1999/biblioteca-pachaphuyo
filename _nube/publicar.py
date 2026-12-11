@@ -121,7 +121,7 @@ def resumenes_nuevos():
         json.dump(idx, open(f"{R}/resumenes/index.json", "w"), ensure_ascii=False, separators=(",", ":"))
         json.dump(am, open(f"{R}/audio-map.json", "w"), ensure_ascii=False, separators=(",", ":"))
         json.dump(est_r, open(est_f, "w"), separators=(",", ":"))
-        git("add", "resumenes", "audio-map.json", "_nube/res_sitios.json", "_nube/guiones_res")
+        git("add", "resumenes/index.json", *[f"resumenes/{i}.json" for i in nuevos_ids if i in est], "audio-map.json", "_nube/res_sitios.json", "_nube/guiones_res")   # 11/12: solo lo nuevo; agregar toda la carpeta borraba los episodios de la Mac
         if git("diff", "--cached", "--quiet").returncode == 0: break
         git("commit", "-q", "-m", f"Resúmenes con voz Jori y Cleo: {len(nuevos_ids)} episodios nuevos")
         if git("push", "-q", "origin", "HEAD:main").returncode == 0:
