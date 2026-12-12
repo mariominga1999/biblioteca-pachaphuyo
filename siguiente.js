@@ -70,6 +70,16 @@
     if(rs.length)cj.appendChild(fila("💡 Resúmenes para ti",rs.map(r=>tarjetaRes(r,y=>{hoja.hidden=true;closeReader();abrirRes(y.id)}))));
     cj.insertAdjacentHTML("beforeend",'<button class="btn ghost" style="justify-content:center;width:100%;margin-top:14px">Seguir aquí</button>');
     cj.lastChild.onclick=()=>hoja.hidden=true;hoja.hidden=false}
+  // 3) 11/12 como Spotify: al terminar el EPISODIO completo (2 voces) sigue solo con el siguiente resumen con voz
+  //    (antes el episodio se detenía al final). Respeta el temporizador "Al terminar lo que suena".
+  let ult=null;
+  AU.addEventListener("playing",()=>{if(H.ep&&H.s&&H.epId===H.s.id)ult=H.s.id});
+  AU.addEventListener("ended",()=>{const id=ult;ult=null;if(!id)return;
+    if(window.SL&&SL.cap)return;
+    if(AU.duration&&AU.currentTime<AU.duration-3)return;
+    const base=(H.res||[]).find(x=>x.id===id)||H.s,nx=recs(base,1,true)[0];if(!nx)return;
+    toast("▶ Sigue: "+nx.titulo,4000);setTimeout(()=>abrirSig(nx.id,true),1500)});
+  window.__sigEp=()=>ult;
   const saveOrig=savePos;
   savePos=function(){const r=saveOrig.apply(this,arguments);
     setTimeout(()=>{try{if(R.meta&&R.book&&R.type==="epub"&&overallPct()>=0.985)libroTerminado(R.meta)}catch(e){}},400);return r};
