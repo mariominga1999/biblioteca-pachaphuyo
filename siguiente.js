@@ -54,6 +54,7 @@
     const nx=sonaba&&recs(base,1,true)[0];
     if(nx){let s=8;const el=document.createElement("div");el.className="sg-auto";el.innerHTML=`<span>▶ En <b>${s}</b> s sigue: ${esc(nx.titulo)}</span><button>Cancelar</button>`;
       fin.insertBefore(el,fin.querySelector(".sg"));el.querySelector("button").onclick=cancelarAuto;
+      if(document.hidden){el.remove();abrirSig(nx.id,true);return r}   // pantalla apagada: sin cuenta regresiva
       auto={el,iv:setInterval(()=>{s--;const b=el.querySelector("b");if(b)b.textContent=s;if(s<=0)abrirSig(nx.id,true)},1000)}}
     return r};
   // Cerrar en la última parte también cuenta como terminado (así no se queda en "Continúa")
@@ -70,16 +71,35 @@
     if(rs.length)cj.appendChild(fila("💡 Resúmenes para ti",rs.map(r=>tarjetaRes(r,y=>{hoja.hidden=true;closeReader();abrirRes(y.id)}))));
     cj.insertAdjacentHTML("beforeend",'<button class="btn ghost" style="justify-content:center;width:100%;margin-top:14px">Seguir aquí</button>');
     cj.lastChild.onclick=()=>hoja.hidden=true;hoja.hidden=false}
-  // 3) 11/12 como Spotify: al terminar el EPISODIO completo (2 voces) sigue solo con el siguiente resumen con voz
-  //    (antes el episodio se detenía al final). Respeta el temporizador "Al terminar lo que suena".
-  let ult=null;
-  AU.addEventListener("playing",()=>{if(H.ep&&H.s&&H.epId===H.s.id)ult=H.s.id});
+  // 3) Como Spotify (20/12): el siguiente resumen se PREPARA 40 s antes del final (datos y audio listos) y se cambia
+  //    en el mismo instante en que termina, sin pausas: con la pantalla apagada el celular congela la app apenas
+  //    deja de sonar, por eso antes se quedaba colgado. Respeta el temporizador "Al terminar lo que suena".
+  let ult=null,pre=null,cambiar=null;
+  async function preparar(id){const base=(H.res||[]).find(x=>x.id===id)||H.s,nx=recs(base,1,true)[0];if(!nx)return null;
+    const d=await detalle(nx.id);if(!d.episodio)return {d,src:null};
+    let src=d.episodio.endsWith(".bin")?URL.createObjectURL(new Blob([await descifrar(await (await fetch(AUD(d.episodio))).arrayBuffer())],{type:"audio/mpeg"})):AUD("resumenes/"+d.episodio);
+    if(!src.startsWith("blob:"))fetch(src,{headers:{Range:"bytes=0-262143"}}).catch(()=>{});   // calienta el inicio
+    return {d,src}}
+  function sonarYa(p){const d=p.d;cancelarAuto();H.s=d;H.sl=slides(d);H.i=0;LS.set("rp:"+d.id,0);H.ep=true;H.epId=d.id;H.playing=true;
+    const k="ep:"+d.id;tocar(p.src,LS.get(k,0)||0,()=>{try{localStorage.setItem(k,"0")}catch(e){}pararEp();pararVoz()});
+    let t0=0;AU.ontimeupdate=()=>{const t=Math.floor(AU.currentTime);if(t-t0>=5){t0=t;try{localStorage.setItem(k,JSON.stringify(AU.currentTime))}catch(e){}}};
+    try{iconoPlay();$("#sumT").textContent=d.titulo;if(!$("#sum").hidden)pintarSlide();window.spMini&&spMini();window.pintarSp&&pintarSp()}catch(e){}}
+  function siguienteYa(){const c=cambiar;cambiar=null;if(!c)return;
+    if(c.p&&c.p.src){sonarYa(c.p);return}
+    abrirSig(c.p?c.p.d.id:c.nx,true)}   // sin audio preparado: se abre igual, al instante
+  const pv0=pararVoz;
+  pararVoz=function(){const r=pv0.apply(this,arguments);if(cambiar)siguienteYa();return r};
+  AU.addEventListener("playing",()=>{if(H.ep&&H.s&&H.epId===H.s.id){if(ult!==H.s.id)pre=null;ult=H.s.id}});
+  AU.addEventListener("timeupdate",()=>{if(!ult||!H.ep||H.epId!==ult||!AU.duration||pre)return;
+    if(AU.duration-AU.currentTime<40){const id=ult;pre={id,p:null};preparar(id).then(p=>{if(pre&&pre.id===id)pre.p=p}).catch(()=>{})}});
   AU.addEventListener("ended",()=>{const id=ult;ult=null;if(!id)return;
     if(window.SL&&SL.cap)return;
     if(AU.duration&&AU.currentTime<AU.duration-3)return;
-    const base=(H.res||[]).find(x=>x.id===id)||H.s,nx=recs(base,1,true)[0];if(!nx)return;
-    toast("▶ Sigue: "+nx.titulo,4000);setTimeout(()=>abrirSig(nx.id,true),1500)});
-  window.__sigEp=()=>ult;
+    const p=pre&&pre.id===id?pre.p:null;pre=null;
+    const base=(H.res||[]).find(x=>x.id===id)||H.s,nx=p?null:(recs(base,1,true)[0]||{}).id;if(!p&&!nx)return;
+    cambiar={p,nx};
+    if(!H.ep)siguienteYa()});   // si el reproductor ya se detuvo, se cambia ahora; si no, apenas se detenga
+  window.__sigEp=()=>({ult,pre:pre&&{id:pre.id,listo:!!pre.p}});
   const saveOrig=savePos;
   savePos=function(){const r=saveOrig.apply(this,arguments);
     setTimeout(()=>{try{if(R.meta&&R.book&&R.type==="epub"&&overallPct()>=0.985)libroTerminado(R.meta)}catch(e){}},400);return r};
