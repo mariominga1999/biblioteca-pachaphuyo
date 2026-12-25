@@ -59,7 +59,7 @@
     const av=q("#spAviso");if(!tieneVoz(d)){av.hidden=false;av.textContent=vozMsg(d)}else av.hidden=true;
     tiempoSp()}
   function nombreParte(d,sl){if(sl.tipo==="portada")return "Introducción";if(sl.tipo==="idea")return "Idea "+(sl.i+1)+": "+d.ideas[sl.i].t;if(sl.tipo==="accion")return "Tu plan de esta semana";return "Final"}
-  function tiempoSp(){if(SP.hidden)return;const activo=H.s&&(H.cont||H.ep||H.playing||AU.currentTime>0)&&AU.src;
+  function tiempoSp(){if(SP.hidden||document.hidden)return;const activo=H.s&&(H.cont||H.ep||H.playing||AU.currentTime>0)&&AU.src;
     const dur=activo&&isFinite(AU.duration)?AU.duration:0,cur=activo?AU.currentTime:0;
     q("#spCur").textContent=fmt(cur);q("#spDur").textContent=dur?"-"+fmt(dur-cur):"–:––";
     const sk=q("#spSeek");if(!sk.dataset.arr){sk.value=dur?Math.round(cur/dur*1000):0;sk.style.setProperty("--p",(dur?cur/dur*100:0)+"%")}
@@ -68,8 +68,8 @@
   sk.oninput=()=>{sk.dataset.arr="1";sk.style.setProperty("--p",sk.value/10+"%");const dur=isFinite(AU.duration)?AU.duration:0;if(dur)q("#spCur").textContent=fmt(sk.value/1000*dur)};
   sk.onchange=()=>{const dur=isFinite(AU.duration)?AU.duration:0;delete sk.dataset.arr;if(dur&&(H.cont||H.ep||H.playing)){try{AU.currentTime=sk.value/1000*dur}catch(e){}}tiempoSp()};
   q("#spPlay").onclick=()=>{q("#sumPlay").click();setTimeout(()=>pintarSp(),60)};
-  q("#spPrev").onclick=()=>{if(AU.currentTime>4&&!H.cont&&!H.ep){AU.currentTime=0;return}if(H.ep){AU.currentTime=Math.max(0,AU.currentTime-60);return}irParte(H.i-1);pintarSp()};
-  q("#spNext").onclick=()=>{if(H.ep){AU.currentTime+=60;return}if(H.i<H.sl.length-1){irParte(H.i+1);pintarSp()}};
+  q("#spPrev").onclick=()=>{if(AU.currentTime>4&&!H.cont&&!H.ep){AU.currentTime=0;return}if(H.ep){antLibroRes();return}irParte(H.i-1);pintarSp()};
+  q("#spNext").onclick=()=>{if(H.ep){sigLibroRes();return}if(H.i<H.sl.length-1){irParte(H.i+1);pintarSp()}};
   q("#spB15").onclick=()=>{try{AU.currentTime=Math.max(0,AU.currentTime-15)}catch(e){}tiempoSp()};
   q("#spF15").onclick=()=>{try{AU.currentTime=Math.min((AU.duration||1e9)-0.5,AU.currentTime+15)}catch(e){}tiempoSp()};
   q("#spVel").onclick=()=>{q("#sumVel").click();pintarSp()};
@@ -98,7 +98,7 @@
   document.addEventListener("click",e=>{if(e.target.closest(".sp-sueno"))menuSueno()});
   // "al terminar": resumen → ya se detiene solo al final; Biblia → no pasa al capítulo siguiente
   if(typeof bbContinuar==="function"){const o=bbContinuar;bbContinuar=function(){if(SL.cap){SL.cap=false;etiquetaSueno();pararTodo();toast("🌙 Buenas noches",2500);return}return o.apply(this,arguments)}}
-  AU.addEventListener("ended",()=>{if(SL.cap&&!H.playing){SL.cap=false;etiquetaSueno()}});
+  AU.addEventListener("ended",()=>{if(SL.cap)setTimeout(()=>{if(SL.cap&&!H.playing){SL.cap=false;etiquetaSueno();toast("🌙 Buenas noches",2500)}},60)});   // después de que el reproductor se detenga (antes quedaba activado para siempre)
   // botón 🌙 en el lector de la Biblia
   new MutationObserver(()=>{const v=q("#lcVel");if(v&&!q("#lcSueno")){v.insertAdjacentHTML("afterend",'<button class="vel sp-sueno" id="lcSueno">🌙</button>');etiquetaSueno()}}).observe(document.body,{childList:true,subtree:true});
 
@@ -108,7 +108,7 @@
     const resOk=H.s&&q("#sum").hidden&&AU.src&&(H.playing||H.cont||H.ep||miniRes);
     const libOk=typeof P!=="undefined"&&P.b&&q("#player").hidden&&PA.src&&(!PA.paused||miniLib);
     if(resOk&&H.playing)return "res";if(libOk&&!PA.paused)return "lib";if(resOk&&ultimo==="res")return "res";if(libOk)return "lib";if(resOk)return "res";return null}
-  function spMini(){const f=fuente();const tb=q("#tabbar");const tr=tb&&getComputedStyle(tb).display!=="none"?tb.getBoundingClientRect():null;MP.style.bottom=((tr&&tr.height?Math.max(0,innerHeight-tr.top):0)+8)+"px";
+  function spMini(){if(document.hidden)return;const f=fuente();const tb=q("#tabbar");const tr=tb&&getComputedStyle(tb).display!=="none"?tb.getBoundingClientRect():null;MP.style.bottom=((tr&&tr.height?Math.max(0,innerHeight-tr.top):0)+8)+"px";
     const tapa=!q("#reader").hidden||!q("#sp").hidden||(q("#bbLector")&&!q("#bbLector").hidden);
     if(!f||tapa){MP.hidden=true;document.body.classList.remove("con-mp");return}
     MP.hidden=false;document.body.classList.add("con-mp");MP.dataset.f=f;let t,s,c,play,cur=0,dur=0;
@@ -126,7 +126,8 @@
   PA.addEventListener("play",()=>{ultimo="lib";miniLib=true;if(H.playing||H.cont||H.ep){pararVoz()}spMini()});
   ["pause","ended","timeupdate","loadedmetadata"].forEach(ev=>{AU.addEventListener(ev,()=>{spMini();tiempoSp()});PA.addEventListener(ev,spMini)});
   AU.addEventListener("ended",()=>setTimeout(()=>{if(!H.playing&&!H.cont)miniRes=false;spMini()},300));
-  setInterval(()=>{spMini();if(!SP.hidden)pintarSp()},1000);
+  setInterval(()=>{if(document.hidden)return;spMini();if(!SP.hidden)pintarSp()},1000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden){spMini();if(!SP.hidden)pintarSp(true);try{if(!q("#sum").hidden&&H.s)q("#sumT").textContent=H.s.titulo}catch(e){}}});
 
   /* ---------- Botones de entrada en el resumen ---------- */
   const sh=q("#sum header");if(sh)sh.insertAdjacentHTML("beforeend",'<button class="ib2" id="sumSp" aria-label="Modo reproductor" title="Modo reproductor">🎧</button>');

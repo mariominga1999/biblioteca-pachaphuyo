@@ -44,7 +44,7 @@
   function recuperar(el){if(el._rec||!el._quiere)return;el._rec=true;el._n++;
     const t=el._t||el.currentTime||0,src=el.currentSrc||el.src,rate=el.playbackRate||1,vol=el.volume;
     const ms=Math.min(1500*el._n,15000);
-    setTimeout(()=>{if(!el._quiere){el._rec=false;return}
+    setTimeout(()=>{if(!el._quiere||(el.currentSrc||el.src)!==src){el._rec=false;return}   // ya cambió de libro: no volver al anterior
       const listo=()=>{try{el.currentTime=t}catch(e){}el.playbackRate=rate;el.volume=vol;
         el.play().then(()=>{el._rec=false;el._ts=Date.now()}).catch(()=>{el._rec=false})};
       el.addEventListener("loadedmetadata",listo,{once:true});

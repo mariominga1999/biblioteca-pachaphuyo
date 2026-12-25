@@ -62,3 +62,7 @@ body.con-mp main,body.con-mp #app{padding-bottom:70px}
 #sumSp{font-size:17px}
 .vel.sp-sueno{font-variant-numeric:tabular-nums;white-space:nowrap}
 .vel.sp-sueno.on{background:var(--oro,#f5b93a)!important;color:#141006!important}
+
+/* 24/12 S25 Ultra (412x891) y pantallas altas: reparte el espacio y botones cómodos para el pulgar */
+@media (min-height:820px) and (max-width:500px){#sp{justify-content:space-evenly}}
+.lis{min-height:40px}

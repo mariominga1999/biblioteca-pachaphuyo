@@ -126,14 +126,20 @@ const AU=(()=>{const e=document.createElement("audio");e.preload="auto";e.setAtt
 const BLOBS={};// partes ya descifradas: id#n -> url
 async function urlParte(d,n){const m=d.audios&&d.audios[n];if(!m)return null;if(!m.endsWith(".bin"))return AUD("resumenes/"+m);
   const k=d.id+"#"+n;if(!BLOBS[k])BLOBS[k]=fetch(AUD(m)).then(r=>r.arrayBuffer()).then(descifrar).then(b=>URL.createObjectURL(new Blob([b],{type:"audio/mpeg"}))).catch(e=>{delete BLOBS[k];throw e});return BLOBS[k]}
-function tocar(src,desde,alFinal){AU.onended=null;AU.ontimeupdate=null;if(AU.src!==new URL(src,location.href).href)AU.src=src;
-  const ir=()=>{try{if(desde)AU.currentTime=desde}catch(e){}AU.playbackRate=H.rate;AU.play().catch(()=>pararVoz())};
-  if(AU.readyState>0)ir();else AU.addEventListener("loadedmetadata",ir,{once:true});AU.onended=alFinal;medios()}
+function tocar(src,desde,alFinal){const tk=tocar.tk={},nuevo=AU.src!==new URL(src,location.href).href;AU.onended=null;AU.ontimeupdate=null;
+  AU.defaultPlaybackRate=H.rate||1;if(nuevo)AU.src=src;
+  const falla=e=>{if(tocar.tk===tk&&!(e&&e.name==="AbortError"))pararVoz()};
+  // tk: si ya se pidió otro audio, este no debe mover el minuto del nuevo
+  const ir=()=>{if(tocar.tk!==tk)return;let t=desde||0;if(isFinite(AU.duration)&&t>AU.duration-15)t=0;
+    try{if(t||AU.currentTime>1)AU.currentTime=t}catch(e){}AU.playbackRate=H.rate;AU.play().catch(falla)};
+  if(!nuevo&&AU.readyState>0)ir();else{AU.addEventListener("loadedmetadata",ir,{once:true});if(!desde)AU.play().catch(()=>{})}   // play inmediato: Android no suelta el audio entre libros
+  AU.onended=alFinal;medios()}
 function medios(){if(!("mediaSession" in navigator)||!H.s)return;const d=H.s;
   navigator.mediaSession.metadata=new MediaMetadata({title:H.ep?d.titulo+" · episodio":d.titulo,artist:d.autor||"Mario 360 Libros",album:"Mario 360 Libros",artwork:[{src:(window.spArte&&spArte(d))||"icon-512.png",sizes:"512x512",type:"image/png"}]});
   const h={play:()=>{H.playing=true;iconoPlay();AU.play()},pause:()=>{H.playing=false;iconoPlay();AU.pause()},
     seekbackward:()=>{AU.currentTime=Math.max(0,AU.currentTime-15)},seekforward:()=>{AU.currentTime=AU.currentTime+15},
-    nexttrack:H.ep?null:()=>{if(H.i<H.sl.length-1)irParte(H.i+1)},previoustrack:H.ep?null:()=>{if(H.i>0)irParte(H.i-1)}};
+    seekto:e=>{if(e.seekTime!=null)AU.currentTime=e.seekTime},
+    nexttrack:H.ep?()=>window.sigLibroRes&&sigLibroRes():()=>{if(H.i<H.sl.length-1)irParte(H.i+1)},previoustrack:H.ep?()=>window.antLibroRes&&antLibroRes():()=>{if(H.i>0)irParte(H.i-1)}};
   for(const k in h){try{navigator.mediaSession.setActionHandler(k,h[k])}catch(e){}}}
 function pararAudio(){try{speechSynthesis.cancel()}catch(e){}H.cont=null;if(!H.ep){AU.onended=null;AU.ontimeupdate=null;AU.pause()}}
 // Episodio completo (podcast de 2 voces): sigue sonando aunque cambies de pantalla o apagues el celular, y recuerda el minuto
@@ -151,7 +157,8 @@ function iconoPlay(){$("#sumPlay").innerHTML=H.playing?'<svg viewBox="0 0 24 24"
 function sig(){if(!H.playing)return;if(H.i<H.sl.length-1){H.i++;pintarSlide()}else pararVoz()}
 function hablar(){
   const d=H.s,n=H.i;
-  if(!(d.audios&&d.audios[n])){if(d.episodio){episodio(d);return}pararVoz();toast(vozMsg(d),5200);return}
+  if(d.episodio){episodio(d);return}   // 24/12: si hay episodio completo se usa siempre (un solo audio, sin cortes)
+  if(!(d.audios&&d.audios[n])){pararVoz();toast(vozMsg(d),5200);return}
   continuo(d,n).catch(()=>{if(!H.playing||H.i!==n||H.s!==d)return;
     urlParte(d,n).then(u=>{if(!H.playing||H.i!==n||H.s!==d)return;tocar(u,0,sig);urlParte(d,n+1).catch(()=>{})}).catch(()=>pararVoz())});
 }
@@ -170,7 +177,7 @@ async function continuo(d,n){
   if(durs.some(x=>!x))throw 0;
   const ini=[];let acc=0;for(const x of durs){ini.push(acc);acc+=x}
   if(H.contUrl)URL.revokeObjectURL(H.contUrl);H.contUrl=URL.createObjectURL(new Blob(bufs,{type:"audio/mpeg"}));
-  const ultimo=ids[ids.length-1];H.contIds=ids;H.contIni=ini;
+  const ultimo=ids[ids.length-1];H.contIds=ids;H.contIni=ini;H.contDur=acc;
   tocar(H.contUrl,0,()=>{if(H.cont!==tok)return;H.cont=null;if(ultimo<H.sl.length-1&&H.playing){H.i=ultimo+1;pintarSlide()}else pararVoz()});
   AU.ontimeupdate=()=>{if(H.cont!==tok)return;const t=AU.currentTime;let j=0;while(j+1<ini.length&&t>=ini[j+1]-0.05)j++;
     const k=ids[j];if(k!==H.i&&H.s===d){H.i=k;pintarSlide()}};

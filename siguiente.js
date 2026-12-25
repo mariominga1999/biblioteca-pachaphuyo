@@ -45,13 +45,16 @@
   // 1) Resumen terminado: recomendaciones + siguiente automático si estabas escuchando
   const pintarOrig=pintarSlide;
   pintarSlide=function(){const sl=H.sl&&H.sl[H.i],esFin=sl&&!["portada","idea","accion"].includes(sl.tipo);
-    const sonaba=esFin&&H.playing;if(esFin){H.playing=false;try{iconoPlay()}catch(e){}}
+    const sigue=esFin&&H.playing&&H.cont&&!AU.paused&&!AU.ended;   // la última parte todavía está sonando: no cortarla
+    const sonaba=esFin&&H.playing&&!sigue;if(esFin&&!sigue){H.playing=false;try{iconoPlay()}catch(e){}}
     const r=pintarOrig.apply(this,arguments);cancelarAuto();
     if(!esFin)return r;
     const base=(H.res||[]).find(x=>x.id===H.s.id)||H.s,L=recs(base,8,false),fin=$("#sumBody .fin")||$("#sumBody");
     if(!L.length)return r;
     fin.appendChild(fila("📚 Lo siguiente para ti",L.map(x=>tarjetaRes(x,y=>abrirSig(y.id,false)))));
-    const nx=sonaba&&recs(base,1,true)[0];
+    if(sonaba&&window.SL&&SL.cap)return r;   // "apagar al terminar"
+    if(sonaba&&pre&&pre.id===H.s.id&&(pre.p||pre.url)){cambiarA(pre.p||pre.url,true);return r}   // el siguiente ya está listo: entra al toque
+    const nx=sonaba&&candidatos(H.s.id)[0];
     if(nx){let s=8;const el=document.createElement("div");el.className="sg-auto";el.innerHTML=`<span>▶ En <b>${s}</b> s sigue: ${esc(nx.titulo)}</span><button>Cancelar</button>`;
       fin.insertBefore(el,fin.querySelector(".sg"));el.querySelector("button").onclick=cancelarAuto;
       if(document.hidden){el.remove();abrirSig(nx.id,true);return r}   // pantalla apagada: sin cuenta regresiva
@@ -71,35 +74,58 @@
     if(rs.length)cj.appendChild(fila("💡 Resúmenes para ti",rs.map(r=>tarjetaRes(r,y=>{hoja.hidden=true;closeReader();abrirRes(y.id)}))));
     cj.insertAdjacentHTML("beforeend",'<button class="btn ghost" style="justify-content:center;width:100%;margin-top:14px">Seguir aquí</button>');
     cj.lastChild.onclick=()=>hoja.hidden=true;hoja.hidden=false}
-  // 3) Como Spotify (20/12): el siguiente resumen se PREPARA 40 s antes del final (datos y audio listos) y se cambia
-  //    en el mismo instante en que termina, sin pausas: con la pantalla apagada el celular congela la app apenas
-  //    deja de sonar, por eso antes se quedaba colgado. Respeta el temporizador "Al terminar lo que suena".
-  let ult=null,pre=null,cambiar=null;
-  async function preparar(id){const base=(H.res||[]).find(x=>x.id===id)||H.s,nx=recs(base,1,true)[0];if(!nx)return null;
-    const d=await detalle(nx.id);if(!d.episodio)return {d,src:null};
-    let src=d.episodio.endsWith(".bin")?URL.createObjectURL(new Blob([await descifrar(await (await fetch(AUD(d.episodio))).arrayBuffer())],{type:"audio/mpeg"})):AUD("resumenes/"+d.episodio);
-    if(!src.startsWith("blob:"))fetch(src,{headers:{Range:"bytes=0-262143"}}).catch(()=>{});   // calienta el inicio
-    return {d,src}}
-  function sonarYa(p){const d=p.d;cancelarAuto();H.s=d;H.sl=slides(d);H.i=0;LS.set("rp:"+d.id,0);H.ep=true;H.epId=d.id;H.playing=true;
-    const k="ep:"+d.id;tocar(p.src,LS.get(k,0)||0,()=>{try{localStorage.setItem(k,"0")}catch(e){}pararEp();pararVoz()});
-    let t0=0;AU.ontimeupdate=()=>{const t=Math.floor(AU.currentTime);if(t-t0>=5){t0=t;try{localStorage.setItem(k,JSON.stringify(AU.currentTime))}catch(e){}}};
-    try{iconoPlay();$("#sumT").textContent=d.titulo;if(!$("#sum").hidden)pintarSlide();window.spMini&&spMini();window.pintarSp&&pintarSp()}catch(e){}}
-  function siguienteYa(){const c=cambiar;cambiar=null;if(!c)return;
-    if(c.p&&c.p.src){sonarYa(c.p);return}
-    abrirSig(c.p?c.p.d.id:c.nx,true)}   // sin audio preparado: se abre igual, al instante
-  const pv0=pararVoz;
-  pararVoz=function(){const r=pv0.apply(this,arguments);if(cambiar)siguienteYa();return r};
-  AU.addEventListener("playing",()=>{if(H.ep&&H.s&&H.epId===H.s.id){if(ult!==H.s.id)pre=null;ult=H.s.id}});
-  AU.addEventListener("timeupdate",()=>{if(!ult||!H.ep||H.epId!==ult||!AU.duration||pre)return;
-    if(AU.duration-AU.currentTime<40){const id=ult;pre={id,p:null};preparar(id).then(p=>{if(pre&&pre.id===id)pre.p=p}).catch(()=>{})}});
-  AU.addEventListener("ended",()=>{const id=ult;ult=null;if(!id)return;
-    if(window.SL&&SL.cap)return;
-    if(AU.duration&&AU.currentTime<AU.duration-3)return;
-    const p=pre&&pre.id===id?pre.p:null;pre=null;
-    const base=(H.res||[]).find(x=>x.id===id)||H.s,nx=p?null:(recs(base,1,true)[0]||{}).id;if(!p&&!nx)return;
-    cambiar={p,nx};
-    if(!H.ep)siguienteYa()});   // si el reproductor ya se detuvo, se cambia ahora; si no, apenas se detenga
-  window.__sigEp=()=>({ult,pre:pre&&{id:pre.id,listo:!!pre.p}});
+  // 3) Como Spotify (24/12): vale para episodios Y para resúmenes por partes (los privados). El siguiente se baja completo
+  //    90 s antes y entra medio segundo ANTES del final: el audio nunca se calla, así Android no congela la app.
+  let pre=null,previo=[],viejo=null,salto=0;
+  const VEL=()=>AU.playbackRate||1;
+  const modo=()=>H.s&&H.playing&&(H.ep&&H.epId===H.s.id?"ep":H.cont&&AU.src===H.contUrl?"cont":null);
+  const falta=m=>((m==="cont"&&H.contDur?H.contDur:AU.duration)-AU.currentTime)/VEL();
+  function candidatos(id){const base=(H.res||[]).find(x=>x.id===id)||H.s,L=recs(base,6,true);
+    if(L.length)return L;   // si ya terminaste todos, sigue con los que menos has oído últimamente: nunca se queda sin siguiente
+    const o=ok(),rec=new Set([id,...previo]);
+    return (H.res||[]).filter(r=>conVoz(r)&&!rec.has(r.id)).sort((a,b)=>String(o[a.id]||"").localeCompare(String(o[b.id]||""))||mezcla(a.id)-mezcla(b.id)).slice(0,6)}
+  async function bajar(u,priv){const r=await fetch(u);if(!r.ok)throw new Error("HTTP "+r.status);const b=await r.arrayBuffer();return priv?descifrar(b):b}
+  async function preparar(id,p){let err;
+    for(const nx of candidatos(id)){try{const d=await detalle(nx.id);
+      const L=d.episodio?[d.episodio]:(d.audios||[]).filter(Boolean);if(!L.length)continue;
+      if(d.episodio&&!d.episodio.endsWith(".bin"))p.url={d,src:AUD("resumenes/"+d.episodio)};   // si no alcanza a bajar entero, suena directo de internet
+      const bufs=[];for(const m of L){const pv=m.endsWith(".bin");bufs.push(await bajar(AUD(pv?m:"resumenes/"+m),pv))}
+      return {d,src:URL.createObjectURL(new Blob(bufs,{type:"audio/mpeg"})),unido:bufs.length>1}}catch(e){err=e;if(navigator.onLine===false)break}}
+    throw err||new Error("sin siguiente")}
+  function pedir(id){if(pre&&pre.id===id&&!pre.mal)return pre;const p=pre={id,p:null,mal:0};
+    p.prom=preparar(id,p).then(x=>(p.p=x)).catch(()=>{p.mal=Date.now();return null});return p}
+  let unido=false;   // audio armado con varias partes: su reloj no es exacto, se espera al final real
+  function sonarYa(p,desde){unido=!!p.unido;const d=p.d,k="ep:"+d.id;cancelarAuto();H.cont=null;pre=null;
+    const v=viejo;viejo=p.src.startsWith("blob:")?p.src:null;if(v&&v!==viejo)setTimeout(()=>URL.revokeObjectURL(v),3000);
+    H.s=d;H.sl=slides(d);H.i=0;LS.set("rp:"+d.id,0);H.ep=true;H.epId=d.id;H.playing=true;
+    tocar(p.src,desde==null?LS.get(k,0)||0:desde,()=>{try{localStorage.setItem(k,"0")}catch(e){}pararEp();pararVoz()});
+    let t0=0;AU.ontimeupdate=()=>{const t=Math.floor(AU.currentTime);if(Math.abs(t-t0)>=5){t0=t;try{localStorage.setItem(k,JSON.stringify(AU.currentTime))}catch(e){}}};
+    try{iconoPlay();$("#sumT").textContent=d.titulo;if(!$("#sum").hidden)pintarSlide();window.spMini&&spMini()}catch(e){}}
+  function cerrarActual(fin){const d=H.s;if(!d)return;previo.push(d.id);previo=previo.slice(-30);
+    try{if(fin){localStorage.setItem("ep:"+d.id,"0");LS.set("rp:"+d.id,0);if(!ok()[d.id])terminarRes(d)}else localStorage.setItem("ep:"+d.id,JSON.stringify(AU.currentTime))}catch(e){}}
+  function cambiarA(p,fin){cerrarActual(fin);sonarYa(p)}
+  // sin siguiente listo (señal mala): se insiste hasta que entre, sin perder el turno
+  async function insistir(id){const tk=++salto;for(let i=0;i<60;i++){const x=pre&&pre.id===id&&!pre.mal?pre:pedir(id);const p=await x.prom;
+      if(tk!==salto||(H.s&&H.s.id!==id)||H.playing)return;if(p){sonarYa(p);return}
+      if(!i)toast("Buscando señal para seguir con el siguiente libro…",4000);await new Promise(r=>setTimeout(r,5000))}}
+  AU.addEventListener("play",()=>{salto++});
+  AU.addEventListener("timeupdate",()=>{const m=modo();if(!m||!isFinite(AU.duration)||(window.SL&&SL.cap))return;const f=falta(m),id=H.s.id;
+    if(f<90&&(!pre||pre.id!==id||(pre.mal&&Date.now()-pre.mal>8000)))pedir(id);
+    if(f<0.5&&m==="ep"&&!(unido&&AU.src===viejo)&&pre&&pre.id===id&&(pre.p||pre.url)&&!AU.paused)cambiarA(pre.p||pre.url,true)});
+  // respaldo: terminó sin que el siguiente estuviera listo
+  let ult=null;AU.addEventListener("playing",()=>{const m=modo();ult=m?{id:H.s.id,m}:null});
+  AU.addEventListener("ended",()=>{const u=ult;ult=null;if(!u||(window.SL&&SL.cap)||!H.s||H.s.id!==u.id)return;
+    setTimeout(()=>{if(H.s.id!==u.id||(H.playing&&!AU.paused))return;cancelarAuto();cerrarActual(true);pararVoz();pararEp();insistir(u.id)},0)});
+  // ⏭ / ⏮ en la pantalla de bloqueo, los audífonos y el reproductor
+  window.sigLibroRes=async()=>{if(!H.s)return;const id=H.s.id,x=pedir(id);if(!x.p)toast("Buscando el siguiente libro…",3000);const p=await x.prom;
+    if(!H.s||H.s.id!==id)return;if(p)cambiarA(p,false);else toast("Sin señal para traer el siguiente.",3000)};
+  window.antLibroRes=async()=>{if(AU.currentTime>4||!previo.length){AU.currentTime=0;return}const id=previo.pop();
+    try{const d=await detalle(id),L=d.episodio?[d.episodio]:(d.audios||[]).filter(Boolean),bufs=[];for(const m of L){const pv=m.endsWith(".bin");bufs.push(await bajar(AUD(pv?m:"resumenes/"+m),pv))}
+      sonarYa({d,src:URL.createObjectURL(new Blob(bufs,{type:"audio/mpeg"}))})}catch(e){toast("No se pudo volver al anterior.",2500)}};
+  // barra de avance en la pantalla de bloqueo
+  let tp=0;AU.addEventListener("timeupdate",()=>{if(Date.now()-tp<3000||!isFinite(AU.duration))return;tp=Date.now();
+    try{navigator.mediaSession.setPositionState({duration:AU.duration,playbackRate:VEL(),position:Math.min(AU.currentTime,AU.duration)})}catch(e){}});
+  window.__sig=()=>({modo:modo(),falta:modo()&&falta(modo()),pre:pre&&{id:pre.id,listo:!!pre.p,mal:pre.mal}});
   const saveOrig=savePos;
   savePos=function(){const r=saveOrig.apply(this,arguments);
     setTimeout(()=>{try{if(R.meta&&R.book&&R.type==="epub"&&overallPct()>=0.985)libroTerminado(R.meta)}catch(e){}},400);return r};

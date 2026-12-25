@@ -1,5 +1,8 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>/* 24/12: si un archivo de la app no llegó (servidor lento), se vuelve a cargar sola en vez de quedar a medias */
+(function(){var f=0;addEventListener("error",function(e){var t=e.target;if(t&&(t.tagName==="SCRIPT"||t.tagName==="LINK"&&t.rel==="stylesheet")&&(t.src||t.href||"").indexOf(location.origin)===0)f++},true);
+addEventListener("load",function(){var n=+(sessionStorage.recarga||0);if(!f){sessionStorage.removeItem("recarga");return}if(navigator.onLine!==false&&n<4){sessionStorage.recarga=n+1;setTimeout(function(){location.reload()},600*(n+1))}})})()</script>
 <meta name="theme-color" content="#09090b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Biblioteca">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-512.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui}img{max-width:100%}</style>
